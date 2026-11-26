@@ -1,0 +1,1779 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f2e6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>せきがえ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f2e6;
+    --paper-2: #fffcf4;
+    --ink: #262422;
+    --ink-soft: #6f6a62;
+    --ink-faint: #26242461;
+    --line: #2624221f;
+    --pink: #ff4fa3;
+    --pink-soft: #ffc4df;
+    --yellow: #ffe23d;
+    --yellow-soft: #fff3a8;
+    --blue: #1f7ac4;
+    --blue-soft: #bcdaf2;
+    --red: #d6337f;
+    --green: #2a8a4a;
+    --f-head: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", sans-serif;
+    --f-body: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    --f-dot: "DotGothic16", "Hiragino Sans", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-weight: 700;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overflow: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: .55;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .22  0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  body.dark::before { opacity: .25; mix-blend-mode: screen; }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  input { font: inherit; color: inherit; -webkit-user-select: text; user-select: text; }
+  .hidden { display: none !important; }
+
+  /* ---------- 合言葉 ---------- */
+  .lock {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    padding: 20px;
+    z-index: 30;
+    background: var(--paper);
+  }
+  .lock-box {
+    width: min(460px, 100%);
+    background: var(--paper-2);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 8px 8px 0 var(--pink);
+    padding: 30px 28px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .lock-box h1 { text-align: center; margin: 0 0 4px; }
+  .lock-box .label { margin-top: 4px; }
+  .pw {
+    width: 100%;
+    min-height: 54px;
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    background: #fff;
+    padding: 8px 14px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .pw:focus { outline: 4px solid var(--blue-soft); }
+  .msg { min-height: 1.5em; font-size: 15px; color: var(--red); margin: 0; font-weight: 900; }
+  .linkbtn { border: 0; background: none; color: var(--ink-soft); font-size: 14px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 6px; align-self: center; }
+
+  /* ---------- 全体 ---------- */
+  .app {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    gap: 14px;
+  }
+  header { display: flex; align-items: center; gap: 14px; }
+  h1 {
+    margin: 0;
+    font-family: var(--f-head);
+    font-weight: 400;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    text-shadow: 3px 2px 0 var(--pink);
+  }
+  .tabs { display: flex; gap: 10px; margin-left: 10px; }
+  .tab {
+    border: 3px solid var(--ink);
+    background: var(--paper-2);
+    padding: 0 16px;
+    min-height: 54px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 4px 0 var(--ink);
+    transform: translateY(-2px);
+  }
+  .tab .no {
+    font-family: var(--f-head); font-weight: 400;
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 2.5px solid var(--ink);
+    display: grid; place-items: center; font-size: 15px; line-height: 1; flex: none;
+  }
+  .tab.on { background: var(--blue); color: #fff; box-shadow: 0 0 0 var(--ink); transform: translateY(2px); }
+  .tab.on .no { border-color: #fff; background: #fff; color: var(--blue); }
+  .tab:disabled { opacity: .35; cursor: default; }
+  .sp { flex: 1; }
+  .hd-btn {
+    border: 3px solid var(--ink);
+    border-radius: 12px;
+    min-height: 50px;
+    padding: 0 16px;
+    font-size: 17px;
+    font-weight: 900;
+    background: var(--paper-2);
+    box-shadow: 0 4px 0 var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hd-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .hd-btn.go { background: var(--yellow); }
+  .hd-btn:disabled { opacity: .35; cursor: default; }
+  .hd-btn:disabled:active { transform: none; box-shadow: 0 4px 0 var(--ink); }
+
+  main { min-height: 0; display: grid; gap: 18px; grid-template-columns: 1fr 340px; }
+  main.full { grid-template-columns: 1fr; }
+
+  /* ---------- 教室 ---------- */
+  .room {
+    position: relative;
+    min-height: 0;
+    background: var(--paper-2);
+    border: 3px solid var(--ink);
+    border-radius: 16px 20px 14px 22px;
+    box-shadow: 6px 6px 0 var(--blue-soft);
+    padding: 26px 18px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .room-tag {
+    position: absolute;
+    top: -13px; left: 22px;
+    background: var(--yellow);
+    border: 2.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 2px 12px;
+    font-family: var(--f-dot);
+    font-size: 15px;
+    transform: rotate(-2deg);
+    z-index: 2;
+  }
+  .room-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 46px; }
+  .room-hint { font-size: 14px; color: var(--ink-soft); font-weight: 500; }
+  .board-wrap { flex: 1; min-height: 0; position: relative; }
+  .board {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: calc(var(--ch, 40px) * .2 + 8px);
+  }
+  .board.flip .board-mid { margin-top: calc(var(--ch, 40px) * .25); }
+  .board.flip { flex-direction: column-reverse; }
+  .board-mid { display: flex; align-items: center; gap: 10px; }
+  .side {
+    writing-mode: vertical-rl;
+    font-family: var(--f-dot);
+    font-size: 14px;
+    color: var(--ink-soft);
+    border: 2px dashed var(--ink-faint);
+    border-radius: 8px;
+    padding: 10px 2px;
+    letter-spacing: .3em;
+  }
+  .side.win { color: var(--blue); border-color: var(--blue-soft); }
+  .grid { display: grid; position: relative; }
+  .han {
+    margin: calc(var(--ch) * -.12) calc(var(--cw) * -.06);
+    border: 2.5px dashed #26242440;
+    border-radius: 12px;
+    position: relative;
+    pointer-events: none;
+  }
+  .han b {
+    position: absolute;
+    top: calc(var(--ch) * -.26 - 4px); left: 8px;
+    font-size: max(12px, calc(var(--ch) * .2));
+    font-weight: 900;
+    color: var(--ink-soft);
+    background: var(--paper-2);
+    padding: 0 5px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .seat {
+    border: 0; background: none; padding: calc(var(--ch) * .06) calc(var(--cw) * .04);
+    cursor: pointer; display: flex; min-width: 0; min-height: 0; position: relative; z-index: 1;
+    -webkit-touch-callout: none;
+  }
+  .desk {
+    position: relative;
+    width: 100%;
+    border: 3px solid var(--ink);
+    border-radius: 7px;
+    background-color: #fffaf0;
+    background-image: radial-gradient(#e8dcc0 1.2px, transparent 1.6px);
+    background-size: 7px 7px;
+    box-shadow: 3px 3px 0 var(--line);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2px 4px;
+    min-width: 0;
+    transition: background-color .2s, transform .12s, opacity .2s;
+  }
+  .seat:active .desk { transform: scale(.95); }
+  .nm {
+    font-size: var(--fs);
+    font-weight: 900;
+    line-height: 1.15;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-all;
+  }
+  .nm.soft { color: var(--ink-faint); }
+  .sx-big { font-size: calc(var(--fs) * 1.35); font-weight: 900; line-height: 1; }
+  .seat.m .desk { background-color: var(--blue-soft); background-image: radial-gradient(#ffffff80 1.2px, transparent 1.6px); }
+  .seat.f .desk { background-color: var(--pink-soft); background-image: radial-gradient(#ffffff80 1.2px, transparent 1.6px); }
+  .seat.a .desk { background-image: repeating-linear-gradient(135deg, #26242414 0 3px, transparent 3px 9px); background-color: #fffaf0; }
+  .seat.a .sx-big { color: var(--ink-soft); }
+  .seat .stripe { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 4px; border-radius: 3px; }
+  .seat .stripe.m { background: var(--blue); }
+  .seat .stripe.f { background: var(--pink); }
+  .seat.dim .desk { opacity: .3; }
+  .seat.hl .desk { outline: 5px solid var(--yellow); outline-offset: 1px; box-shadow: 0 0 0 9px #ffe23d55; }
+  .seat.sel .desk { background-color: var(--yellow); background-image: none; box-shadow: 0 0 0 5px var(--ink); transform: scale(1.04); }
+  .seat.pin .desk::after {
+    content: "ピン";
+    position: absolute; top: -10px; right: -8px;
+    font-size: 11px; font-weight: 900;
+    background: var(--ink); color: var(--yellow);
+    border-radius: 6px; padding: 1px 5px; line-height: 1.3;
+  }
+  .seat.warn .desk { border-color: var(--red); }
+  .seat.warn .desk::before {
+    content: "!";
+    position: absolute; top: -11px; left: -9px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--red); color: #fff;
+    font-size: 14px; font-weight: 900;
+    display: grid; place-items: center; line-height: 1;
+  }
+  .seat.empty .desk { background: transparent; border: 2.5px dashed var(--ink-faint); box-shadow: none; }
+  .seat.gone { visibility: hidden; pointer-events: none; }
+  .seat.gone.show { visibility: visible; pointer-events: auto; }
+  .seat.gone.show .desk { background: transparent; border: 2px dotted var(--ink-faint); box-shadow: none; }
+  .gone-tx { font-size: calc(var(--fs) * .75); color: var(--ink-faint); font-weight: 900; }
+  .kyou {
+    width: calc(var(--cw) * 1.8);
+    height: calc(var(--ch) * .5);
+    min-height: 26px;
+    background: var(--ink);
+    border-radius: 8px;
+    box-shadow: 5px 5px 0 var(--yellow);
+    color: var(--paper-2);
+    font-weight: 900;
+    font-size: max(13px, calc(var(--ch) * .24));
+    letter-spacing: .5em; padding-left: .5em;
+    display: grid; place-items: center;
+    flex: none;
+  }
+
+  /* ---------- パネル ---------- */
+  .panel { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding: 2px 6px 8px 2px; }
+  .card {
+    position: relative;
+    background: var(--paper-2);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 8px;
+    flex: none;
+  }
+  .card.warnc { border-color: var(--red); box-shadow: 4px 4px 0 var(--pink-soft); }
+  .card.okc { box-shadow: 4px 4px 0 var(--blue-soft); }
+  .label { font-family: var(--f-dot); font-size: 15px; color: var(--ink-soft); }
+  .hint { font-size: 14px; font-weight: 500; color: var(--ink-soft); line-height: 1.65; margin: 0; }
+  .hint b { color: var(--ink); font-weight: 900; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > .btn { flex: 1; }
+  .btn {
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    font-weight: 900;
+    font-size: 16px;
+    cursor: pointer;
+    min-height: 50px;
+    padding: 6px 12px;
+    background: var(--paper-2);
+    box-shadow: 0 5px 0 var(--ink);
+    margin-bottom: 5px;
+    transition: transform .06s, box-shadow .06s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn:disabled:active { transform: none; box-shadow: 0 5px 0 var(--ink); }
+  .btn-sm { min-height: 44px; font-size: 15px; border-radius: 11px; box-shadow: 0 4px 0 var(--ink); margin-bottom: 4px; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-yellow { background: var(--yellow); }
+  .btn-red { color: var(--red); }
+  .btn-big { min-height: 68px; font-size: 21px; }
+  .btn.on { background: var(--yellow); }
+  .btn-blue.on { background: var(--blue); }
+  .seg { display: inline-flex; gap: 6px; background: #26242412; border-radius: 13px; padding: 4px; }
+  .seg button {
+    border: 0; border-radius: 10px; min-height: 42px; padding: 0 16px;
+    font-size: 16px; font-weight: 900; background: transparent; color: var(--ink-soft); cursor: pointer;
+  }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .stat { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; padding: 5px 0; border-bottom: 2px dashed var(--line); gap: 8px; }
+  .stat:last-child { border-bottom: 0; }
+  .stat b { font-family: var(--f-head); font-weight: 400; font-size: 22px; }
+  .stat small { font-size: 12px; color: var(--ink-soft); font-weight: 500; display: block; }
+  .ok { color: var(--green); }
+  .ng { color: var(--red); }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper .btn { width: 46px; padding: 0; font-size: 22px; margin: 0 0 4px; }
+  .stepper b { font-family: var(--f-head); font-weight: 400; font-size: 26px; min-width: 36px; text-align: center; }
+  .lay-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .lay-row .lname { font-size: 15px; font-weight: 900; }
+  .lay-row .lname small { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+  .issues { margin: 0; padding-left: 1.2em; font-size: 14px; line-height: 1.6; font-weight: 700; color: var(--red); }
+  .issues li + li { margin-top: 4px; }
+  .status {
+    font-family: var(--f-head); font-weight: 400; font-size: 20px; text-align: center;
+    padding: 6px; border-radius: 10px; background: var(--yellow-soft); border: 2.5px solid var(--ink);
+  }
+  .bdg { display: inline-block; font-size: 12px; font-weight: 900; line-height: 1.4; border-radius: 6px; padding: 0 6px; background: var(--ink); color: #fff; white-space: nowrap; }
+  .bdg.p { background: var(--pink); }
+  .bdg.n { background: var(--blue); }
+
+  /* 子どもの一覧（条件） */
+  .klist { display: flex; flex-direction: column; gap: 4px; }
+  .krow {
+    display: flex; align-items: center; gap: 8px;
+    border: 0; background: transparent; border-radius: 9px;
+    padding: 5px 8px; min-height: 40px; text-align: left; cursor: pointer;
+  }
+  .krow.on { background: var(--yellow-soft); outline: 2.5px solid var(--ink); }
+  .krow .kn { font-family: var(--f-head); font-size: 13px; width: 26px; height: 26px; border-radius: 7px; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+  .krow .kn.m { background: var(--blue); }
+  .krow .kn.f { background: var(--pink); }
+  .krow .kname { flex: 1; min-width: 0; font-size: 16px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zbtns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .zbtns .btn { padding: 4px; margin: 0 0 4px; }
+  .pair-row { display: flex; align-items: center; gap: 8px; font-size: 16px; padding: 4px 0; border-bottom: 2px dashed var(--line); }
+  .pair-row:last-child { border-bottom: 0; }
+  .pair-row .x { margin-left: auto; width: 40px; min-height: 38px; padding: 0; font-size: 16px; }
+
+  /* ---------- 名簿 ---------- */
+  .roster { display: flex; flex-direction: column; min-height: 0; }
+  .roster-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 8px; }
+  .roster-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 4px 10px; }
+  .roster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 18px; }
+  .rrow { display: flex; align-items: center; gap: 6px; }
+  .rno { font-family: var(--f-head); font-size: 16px; width: 32px; text-align: right; color: var(--ink-soft); flex: none; }
+  .rrow input {
+    flex: 1; min-width: 0; min-height: 44px;
+    border: 2.5px solid var(--ink); border-radius: 10px; background: #fff;
+    padding: 6px 10px; font-size: 17px; font-weight: 700;
+  }
+  .rrow input:focus { outline: 4px solid var(--blue-soft); }
+  .sxb { width: 44px; min-height: 44px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--paper-2); font-weight: 900; font-size: 16px; cursor: pointer; flex: none; }
+  .sxb.m.on { background: var(--blue); color: #fff; }
+  .sxb.f.on { background: var(--pink); color: #fff; }
+  .note { font-size: 13px; color: var(--ink-soft); font-weight: 500; line-height: 1.6; margin: 8px 0 0; }
+
+  /* ---------- ダイアログ ---------- */
+  .modal { position: fixed; inset: 0; background: #26242466; display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+  .modal-box {
+    background: var(--paper-2);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 8px 8px 0 var(--pink);
+    padding: 24px 22px 16px;
+    width: min(480px, 100%);
+    max-height: 100%;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .modal-box.wide { width: min(760px, 100%); }
+  .modal-box h2 { margin: 0; font-family: var(--f-head); font-weight: 400; font-size: 23px; line-height: 1.3; }
+  .modal-body { overflow-y: auto; min-height: 0; font-size: 16px; line-height: 1.7; font-weight: 500; }
+  .modal-body b { font-weight: 900; }
+  .modal-btns { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
+  .modal-btns .btn { min-width: 120px; }
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; padding: 4px; }
+  .pick {
+    min-height: 46px; border: 2.5px solid var(--ink); border-radius: 10px; background: #fff;
+    font-weight: 900; font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 8px; text-align: left;
+  }
+  .pick small { font-family: var(--f-head); font-size: 12px; color: var(--ink-soft); }
+  .pick.on { background: var(--yellow); }
+  .pick.used { color: var(--ink-faint); border-style: dashed; }
+
+  /* ---------- 発表 ---------- */
+  .stage {
+    position: fixed; inset: 0; z-index: 50;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: max(14px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  }
+  .stage-top { display: flex; align-items: center; gap: 14px; }
+  .kuji { font-family: var(--f-head); font-weight: 400; font-size: 26px; display: flex; align-items: center; gap: 10px; color: #e9e3d6; }
+  .kdots { display: flex; gap: 8px; }
+  .kdots i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #8a8478; }
+  .kdots i.on { background: var(--yellow); border-color: var(--yellow); }
+  .st-btn { border: 2px solid #5b5750; background: transparent; color: #a8a296; border-radius: 10px; min-height: 42px; padding: 0 14px; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .stage .board-wrap { margin: 6px 0; }
+  .stage .han { border-color: #ffffff2e; }
+  .stage .han b { background: var(--ink); color: #b9b2a4; }
+  .stage .desk { background: #3a3733; border-color: #77716a; box-shadow: none; background-image: none; color: #fff; }
+  .stage .seat { cursor: default; }
+  .stage .seat:active .desk { transform: none; }
+  .stage .seat.empty .desk { background: transparent; border-color: #4d4a45; }
+  .stage .seat.q .nm { color: #77716a; font-family: var(--f-head); font-weight: 400; }
+  .stage .seat.roll .nm { filter: blur(2.5px); opacity: .85; }
+  .stage .seat.stop .desk { background: #fffcf4; color: var(--ink); border-color: #fff; animation: land .35s ease-out; }
+  .stage .seat.stop.empty .desk { background: transparent; border-color: #4d4a45; }
+  @keyframes land { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .stage .kyou { background: #e9e3d6; color: var(--ink); box-shadow: 5px 5px 0 var(--pink); }
+  .stage .side { color: #a8a296; border-color: #5b5750; }
+  .stage-bottom { display: flex; justify-content: center; min-height: 92px; align-items: center; }
+  .kuji-btn {
+    border: 4px solid #fff; border-radius: 999px;
+    background: var(--yellow);
+    background-image: radial-gradient(#ff4fa333 1.6px, transparent 2px);
+    background-size: 9px 9px;
+    color: var(--ink);
+    font-family: var(--f-head); font-weight: 400; font-size: 34px; letter-spacing: .12em;
+    padding: 14px 56px; cursor: pointer; box-shadow: 0 7px 0 #fff;
+  }
+  .kuji-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 #fff; }
+  .kuji-btn:disabled { opacity: .4; cursor: default; }
+  .kuji-btn:disabled:active { transform: none; box-shadow: 0 7px 0 #fff; }
+  .kettei {
+    font-family: var(--f-head); font-weight: 400; font-size: 60px; letter-spacing: .14em; padding-left: .14em;
+    color: var(--pink); text-shadow: 4px 4px 0 #fff; transform: rotate(-4deg);
+    animation: stamp .5s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes stamp { 0% { transform: rotate(-4deg) scale(2.4); opacity: 0; } 100% { transform: rotate(-4deg) scale(1); opacity: 1; } }
+
+  /* ---------- 縦向き ---------- */
+  @media (orientation: portrait) {
+    .tab { padding: 0 10px; font-size: 15px; }
+    .tab .no { display: none; }
+    h1 { font-size: 26px; }
+    main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.25fr) minmax(0, 1fr); }
+    .roster-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .roster-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- 合言葉 -->
+<div class="lock" id="lock">
+  <div class="lock-box" id="lockBox"></div>
+</div>
+
+<!-- 先生の画面 -->
+<div class="app hidden" id="app">
+  <header>
+    <h1>せきがえ</h1>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-t="roster"><span class="no">1</span>名簿</button>
+      <button class="tab" data-t="layout"><span class="no">2</span>並び</button>
+      <button class="tab" data-t="cond"><span class="no">3</span>条件</button>
+      <button class="tab" data-t="decide"><span class="no">4</span>決める</button>
+    </nav>
+    <span class="sp"></span>
+    <button class="hd-btn go" id="goStage">発表 ▶</button>
+    <button class="hd-btn" id="lockBtn" title="ロックする">ロック</button>
+  </header>
+  <main id="main"></main>
+</div>
+
+<!-- 発表 -->
+<div class="stage hidden" id="stage">
+  <div class="stage-top">
+    <div class="kuji">くじ <span class="kdots" id="kdots"></span> <span id="kno"></span></div>
+    <span class="sp"></span>
+    <button class="st-btn" id="stFlip">⇅ 向き</button>
+    <button class="st-btn" id="stBack">もどる</button>
+  </div>
+  <div class="board-wrap" id="stBoard"></div>
+  <div class="stage-bottom" id="stBottom"></div>
+</div>
+
+<div class="modal hidden" id="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<script>
+(() => {
+  'use strict';
+  // ================= 保存（合言葉で暗号化） =================
+  const KEY = 'sekigae:v1';
+  const FAIL = 'sekigae:fail';
+  const ITER = 250000;
+  const DRAWS = 5;
+  const HIST_W = [1, .55, .3];
+  const te = new TextEncoder(), td = new TextDecoder();
+
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+
+  async function deriveKey(pass, salt) {
+    const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  let CK = null;        // 暗号のかぎ（メモリの中だけ）
+  let SALT = null;
+  let S = null;         // データ（開いているあいだだけ）
+
+  function readRec() {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && v.salt && v.iv && v.ct ? v : null; } catch (e) { return null; }
+  }
+  let saveTimer = null, saving = Promise.resolve();
+  function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 250); }
+  function flush() {
+    clearTimeout(saveTimer);
+    if (!CK || !S) return saving;
+    const key = CK, salt = SALT, data = JSON.stringify(S);
+    saving = saving.then(async () => {
+      const iv = rnd(12);
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(data)));
+      try { localStorage.setItem(KEY, JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) })); } catch (e) { toastErr('保存できませんでした（iPad の空きを確認してください）'); }
+    }).catch(() => {});
+    return saving;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  window.addEventListener('pagehide', () => flush());
+
+  // ================= データ =================
+  function blank() {
+    return {
+      v: 1,
+      n: 24,
+      roster: [],                         // [{ nm, sx: 'm'|'f'|'' }]  出席番号 = 添字 + 1
+      lay: { cols: 6, rows: 4, flip: false, winC0: true },
+      gone: [],
+      sexMap: Array(24).fill('a'),        // 席ごと 'm' 'f' 'a'(どちらでも)
+      place: {},                          // { 子の添字: ['front','back','window','hall'] }
+      pairs: [],                          // [{ a, b, t: 'apart'|'near' }]
+      cur: { seats: Array(24).fill(null), pins: [], final: false, shown: false },
+      hist: [],                           // [{ d, cols, rows, seats }] 新しい順・3回分
+    };
+  }
+  function normalize(v) {
+    const d = blank();
+    if (!v || typeof v !== 'object') return d;
+    const int = (x, a, b, dft) => Number.isInteger(x) ? Math.max(a, Math.min(b, x)) : dft;
+    d.n = int(v.n, 1, 60, 24);
+    if (Array.isArray(v.roster)) d.roster = v.roster.slice(0, 60).map(r => ({ nm: typeof r?.nm === 'string' ? r.nm.slice(0, 40) : '', sx: r?.sx === 'm' || r?.sx === 'f' ? r.sx : '' }));
+    if (v.lay) d.lay = { cols: int(v.lay.cols, 1, 10, 6), rows: int(v.lay.rows, 1, 8, 4), flip: !!v.lay.flip, winC0: v.lay.winC0 !== false };
+    const N = d.lay.cols * d.lay.rows;
+    const okSeat = (i) => Number.isInteger(i) && i >= 0 && i < N;
+    if (Array.isArray(v.gone)) d.gone = [...new Set(v.gone.filter(okSeat))];
+    d.sexMap = Array(N).fill('a');
+    if (Array.isArray(v.sexMap)) v.sexMap.slice(0, N).forEach((x, i) => { if (x === 'm' || x === 'f') d.sexMap[i] = x; });
+    if (v.place && typeof v.place === 'object') for (const k in v.place) {
+      const i = +k; if (!Number.isInteger(i) || i < 0 || i >= d.n) continue;
+      const z = (Array.isArray(v.place[k]) ? v.place[k] : []).filter(x => ZONES.includes(x));
+      if (z.length) d.place[i] = [...new Set(z)];
+    }
+    if (Array.isArray(v.pairs)) d.pairs = v.pairs.filter(p => p && Number.isInteger(p.a) && Number.isInteger(p.b) && p.a !== p.b && p.a < d.n && p.b < d.n && (p.t === 'apart' || p.t === 'near')).map(p => ({ a: p.a, b: p.b, t: p.t }));
+    const okKid = (x) => Number.isInteger(x) && x >= 0 && x < d.n;
+    if (v.cur) {
+      d.cur.seats = Array(N).fill(null);
+      if (Array.isArray(v.cur.seats)) { const seen = new Set(); v.cur.seats.slice(0, N).forEach((x, i) => { if (okKid(x) && !seen.has(x)) { seen.add(x); d.cur.seats[i] = x; } }); }
+      d.cur.pins = Array.isArray(v.cur.pins) ? [...new Set(v.cur.pins.filter(okSeat))] : [];
+      d.cur.final = !!v.cur.final; d.cur.shown = !!v.cur.shown;
+    } else d.cur.seats = Array(N).fill(null);
+    if (Array.isArray(v.hist)) d.hist = v.hist.slice(0, 3).filter(h => h && Array.isArray(h.seats) && Number.isInteger(h.cols) && Number.isInteger(h.rows))
+      .map(h => ({ d: typeof h.d === 'string' ? h.d.slice(0, 20) : '', cols: h.cols, rows: h.rows, seats: h.seats.slice(0, h.cols * h.rows).map(x => Number.isInteger(x) ? x : null) }));
+    return d;
+  }
+
+  // ================= 座席の形 =================
+  const ZONES = ['front', 'back', 'window', 'hall'];
+  const ZL = { front: '前', back: '後ろ', window: '窓側', hall: '廊下側' };
+  const nSeats = () => S.lay.cols * S.lay.rows;
+  const R = (i, cols = S.lay.cols) => Math.floor(i / cols);
+  const C = (i, cols = S.lay.cols) => i % cols;
+  const gidOf = (i, cols = S.lay.cols) => Math.floor(R(i, cols) / 2) * Math.ceil(cols / 2) + Math.floor(C(i, cols) / 2);
+  const isGone = (i) => S.gone.includes(i);
+  const avail = () => { const a = []; for (let i = 0; i < nSeats(); i++) if (!isGone(i)) a.push(i); return a; };
+  const winCol = () => S.lay.winC0 ? 0 : S.lay.cols - 1;
+  const hallCol = () => S.lay.winC0 ? S.lay.cols - 1 : 0;
+  function inZone(z, i) {
+    const r = R(i), c = C(i), rows = S.lay.rows;
+    if (z === 'front') return r < 2;
+    if (z === 'back') return r >= rows - 2;
+    if (z === 'window') return c === winCol();
+    if (z === 'hall') return c === hallCol();
+    return true;
+  }
+  const kidSx = (k) => (S.roster[k] && S.roster[k].sx) || '';
+  const sexOK = (k, i) => { const m = S.sexMap[i]; return m === 'a' || m === kidSx(k); };
+  const zonesOK = (k, i) => (S.place[k] || []).every(z => inZone(z, i));
+  const kidName = (k) => { const n = S.roster[k] && S.roster[k].nm.trim(); return n || `${k + 1}番`; };
+
+  // ================= 席を決める計算 =================
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // 1人1席の割りあて（条件にあう席だけから）。だめなら null
+  function matchKids(kids, seats, allowed) {
+    const adj = new Map();
+    for (const k of kids) adj.set(k, shuffle(seats.filter(s => allowed(k, s))));
+    const owner = new Map();
+    const tryK = (k, seen) => {
+      for (const s of adj.get(k)) {
+        if (seen.has(s)) continue;
+        seen.add(s);
+        if (!owner.has(s) || tryK(owner.get(s), seen)) { owner.set(s, k); return true; }
+      }
+      return false;
+    };
+    // 座れる席が少ない子から
+    const order = shuffle(kids.slice()).sort((a, b) => adj.get(a).length - adj.get(b).length);
+    for (const k of order) if (!tryK(k, new Set())) return null;
+    return owner;
+  }
+
+  function histMats(n) {
+    const Wg = new Float32Array(n * n), Wn = new Float32Array(n * n);
+    S.hist.forEach((h, hi) => {
+      const w = HIST_W[hi] || 0; if (!w) return;
+      const pos = [];
+      h.seats.forEach((k, s) => { if (Number.isInteger(k) && k < n) pos.push([k, s]); });
+      for (let x = 0; x < pos.length; x++) for (let y = x + 1; y < pos.length; y++) {
+        const [a, sa] = pos[x], [b, sb] = pos[y];
+        if (gidOf(sa, h.cols) === gidOf(sb, h.cols)) {
+          Wg[a * n + b] += w; Wg[b * n + a] += w;
+          if (R(sa, h.cols) === R(sb, h.cols)) { Wn[a * n + b] += w; Wn[b * n + a] += w; }
+        }
+      }
+    });
+    return { Wg, Wn };
+  }
+  function seatPairs(seats) {
+    const gp = [], np = [];
+    for (let x = 0; x < seats.length; x++) for (let y = x + 1; y < seats.length; y++) {
+      const a = seats[x], b = seats[y];
+      if (gidOf(a) !== gidOf(b)) continue;
+      gp.push([a, b]);
+      if (R(a) === R(b)) np.push([a, b]);
+    }
+    return { gp, np };
+  }
+
+  // 「離す」「近く」を班単位で当てはめる（しらみつぶし＋見こみのない道は早めにやめる）
+  function groupSearch(n, N, av, free, kids, occ0, pinned, prs, allowed, gidA) {
+    const gList = [...new Set(av.map(s => gidA[s]))];
+    const gCap = new Map(gList.map(g => [g, free.filter(s => gidA[s] === g).length]));
+    const fixedG = new Int16Array(n).fill(-1);
+    for (const s of pinned) { const k = occ0[s]; if (k !== null) fixedG[k] = gidA[s]; }
+    // 「近く」でつながった子をひとかたまりにする
+    const par = Array.from({ length: n }, (_, i) => i);
+    const fd = (x) => par[x] === x ? x : (par[x] = fd(par[x]));
+    for (const p of prs) if (p.t === 'near') par[fd(p.a)] = fd(p.b);
+    const bOf = new Int16Array(n), blocks = [], idx = new Map();
+    for (let k = 0; k < n; k++) {
+      const r = fd(k);
+      if (!idx.has(r)) { idx.set(r, blocks.length); blocks.push({ kids: [], free: [], fg: -1 }); }
+      const bi = idx.get(r), b = blocks[bi];
+      bOf[k] = bi; b.kids.push(k);
+      if (fixedG[k] >= 0) { if (b.fg >= 0 && b.fg !== fixedG[k]) return { infeasible: true }; b.fg = fixedG[k]; }
+      else b.free.push(k);
+    }
+    const B = blocks.length;
+    const adj = Array.from({ length: B }, () => new Set());
+    for (const p of prs) if (p.t === 'apart') {
+      const x = bOf[p.a], y = bOf[p.b];
+      if (x === y) return { infeasible: true };
+      adj[x].add(y); adj[y].add(x);
+    }
+    const cons = [];
+    for (let b = 0; b < B; b++) if (blocks[b].kids.length > 1 || adj[b].size || blocks[b].fg >= 0) cons.push(b);
+    // おたがいに「離す」のかたまりが、班の数より多い → 守れない
+    if (maxClique(cons, adj) > gList.length) return { infeasible: true };
+
+    // 席の割りあてができるか（班の決まった子はその班の席だけ）
+    const alw = new Uint8Array(n * N);
+    for (const k of kids) for (const s of free) if (allowed(k, s)) alw[k * N + s] = 1;
+    const grpOf = new Int16Array(n).fill(-1);
+    const owner = new Int16Array(N), seen = new Int32Array(N);
+    let stamp = 0;
+    const okKS = (k, s) => alw[k * N + s] && (grpOf[k] < 0 || gidA[s] === grpOf[k]);
+    const aug = (k) => {
+      for (const s of free) {
+        if (seen[s] === stamp || !okKS(k, s)) continue;
+        seen[s] = stamp;
+        if (owner[s] < 0 || aug(owner[s])) { owner[s] = k; return true; }
+      }
+      return false;
+    };
+    const feasibleNow = () => {
+      owner.fill(-1);
+      for (const k of kids) { stamp++; if (!aug(k)) return false; }
+      return true;
+    };
+    if (!feasibleNow()) return { noMatch: true };
+
+    const asg = new Int16Array(B).fill(-1);
+    const gCount = new Map(), gBlocks = new Map();
+    const reset = () => { asg.fill(-1); grpOf.fill(-1); for (const g of gList) { gCount.set(g, 0); gBlocks.set(g, []); } };
+    const dom = (b) => {
+      const bl = blocks[b];
+      return gList.filter(g => (bl.fg < 0 || g === bl.fg) && gCount.get(g) + bl.free.length <= gCap.get(g) && !gBlocks.get(g).some(x => adj[b].has(x)));
+    };
+    const put = (b, g) => { asg[b] = g; for (const k of blocks[b].free) grpOf[k] = g; gCount.set(g, gCount.get(g) + blocks[b].free.length); gBlocks.get(g).push(b); };
+    const take = (b, g) => { asg[b] = -1; for (const k of blocks[b].free) grpOf[k] = -1; gCount.set(g, gCount.get(g) - blocks[b].free.length); gBlocks.get(g).pop(); };
+    const self = { exhausted: false };
+    let nodes = 0, aborted = false, deadline = 0;
+    const dfs = () => {
+      // いちばん行き先の少ないかたまりから
+      let pickB = -1, pickD = null;
+      for (const b of cons) {
+        if (asg[b] >= 0) continue;
+        const d = dom(b);
+        if (!d.length) return false;
+        if (!pickD || d.length < pickD.length || (d.length === pickD.length && Math.random() < .5)) { pickB = b; pickD = d; }
+      }
+      if (pickB < 0) return true;
+      for (const g of shuffle(pickD)) {
+        if (++nodes > 60000 || (nodes % 64 === 0 && performance.now() > deadline)) { aborted = true; return false; }
+        put(pickB, g);
+        if (feasibleNow() && dfs()) return true;
+        take(pickB, g);
+        if (aborted) return false;
+      }
+      return false;
+    };
+    self.run = (dl) => {
+      reset(); nodes = 0; aborted = false; deadline = dl;
+      if (!dfs()) { self.exhausted = !aborted; return null; }
+      const m = matchKids(kids, free, (k, s) => okKS(k, s));
+      if (!m) return null;
+      const occ = occ0.slice();
+      for (const [s, k] of m) occ[s] = k;
+      return occ;
+    };
+    return self;
+  }
+  // おたがいに「離す」の組のいちばん大きいまとまり（Bron–Kerbosch）
+  function maxClique(nodes, adj) {
+    let best = 0;
+    const bk = (r, p, x) => {
+      if (!p.length && !x.length) { best = Math.max(best, r); return; }
+      if (r + p.length <= best) return;
+      const u = [...p, ...x].reduce((a, v) => (adj[v].size > adj[a].size ? v : a));
+      for (const v of p.filter(v => !adj[u].has(v))) {
+        bk(r + 1, p.filter(w => adj[v].has(w)), x.filter(w => adj[v].has(w)));
+        p = p.filter(w => w !== v); x = [...x, v];
+      }
+    };
+    bk(0, nodes.filter(v => adj[v].size), []);
+    return Math.max(best, nodes.length ? 1 : 0);
+  }
+
+  // opt: { zones, pairs, hist, pins }
+  function solve(opt) {
+    const n = S.n, N = nSeats(), av = avail();
+    const allowed = (k, s) => sexOK(k, s) && (!opt.zones || zonesOK(k, s));
+    const occ0 = Array(N).fill(null);
+    const pinned = opt.pins ? S.cur.pins.filter(s => !isGone(s)) : [];
+    const fixed = new Set();
+    for (const s of pinned) { const k = S.cur.seats[s]; occ0[s] = k; if (k !== null) fixed.add(k); }
+    const free = av.filter(s => !pinned.includes(s));
+    const kids = []; for (let k = 0; k < n; k++) if (!fixed.has(k)) kids.push(k);
+    if (kids.length > free.length) return { err: 'seats' };
+
+    const { gp, np } = seatPairs(av);
+    const gidA = new Int16Array(N); for (let i = 0; i < N; i++) gidA[i] = gidOf(i);
+    const { Wg, Wn } = opt.hist ? histMats(n) : { Wg: new Float32Array(n * n), Wn: new Float32Array(n * n) };
+    const prs = opt.pairs ? S.pairs.filter(p => p.a < n && p.b < n) : [];
+    const seatOf = new Int16Array(n).fill(-1);
+    const sync = (occ) => { seatOf.fill(-1); for (const s of av) if (occ[s] !== null) seatOf[occ[s]] = s; };
+    // 「離す」「近く」をやぶっている数
+    const hardNow = () => {
+      let h = 0;
+      for (const p of prs) {
+        const sa = seatOf[p.a], sb = seatOf[p.b];
+        if (sa < 0 || sb < 0) continue;
+        const same = gidA[sa] === gidA[sb];
+        if (p.t === 'apart' ? same : !same) h++;
+      }
+      return h;
+    };
+    // 前回までと同じ班・同じとなりの重さ
+    const soft = (occ) => {
+      let c = 0;
+      for (const [s1, s2] of gp) { const a = occ[s1], b = occ[s2]; if (a !== null && b !== null) c += Wg[a * n + b]; }
+      for (const [s1, s2] of np) { const a = occ[s1], b = occ[s2]; if (a !== null && b !== null) c += Wn[a * n + b]; }
+      return c;
+    };
+    const F = free.length;
+    const isFree = new Uint8Array(N); for (const s of free) isFree[s] = 1;
+    const pick = () => free[Math.floor(Math.random() * F)];
+    const swap = (occ, s1, s2) => { const a = occ[s1], b = occ[s2]; occ[s1] = b; occ[s2] = a; if (a !== null) seatOf[a] = s2; if (b !== null) seatOf[b] = s1; };
+    const can = (occ, s1, s2) => { if (s1 === s2) return false; const a = occ[s1], b = occ[s2]; if (a === b) return false; return (a === null || allowed(a, s2)) && (b === null || allowed(b, s1)); };
+    const start = () => {
+      const m = matchKids(kids, free, allowed);
+      if (!m) return null;
+      const occ = occ0.slice();
+      for (const [s, k] of m) occ[s] = k;
+      sync(occ);
+      for (let t = 0; t < F * 30 && F > 1; t++) { const s1 = pick(), s2 = pick(); if (can(occ, s1, s2)) swap(occ, s1, s2); }
+      return occ;
+    };
+
+    // ① まず「離す」「近く」を全部守れる並びをさがす
+    const t0 = performance.now();
+    const budget = opt.budget || 1500;
+    const starts = [];
+    let bestH = Infinity, bestHocc = null;
+    let proven = false;          // どうやっても守れないとわかった
+    // ①-1 班ごとに当てはめて、だめならやり直す（しらみつぶし）
+    if (prs.length) {
+      const gs = groupSearch(n, N, av, free, kids, occ0, pinned, prs, allowed, gidA);
+      if (gs.noMatch) return { err: 'match' };
+      if (gs.infeasible) proven = true;
+      else {
+        for (let rep = 0; rep < (opt.feasOnly ? 1 : 5); rep++) {
+          const r = gs.run(t0 + budget);
+          if (r) { sync(r); starts.push(r); }
+          else { if (gs.exhausted) proven = true; break; }
+          if (performance.now() - t0 > 700) break;
+        }
+      }
+      if (opt.feasOnly) return starts.length ? { seats: starts[0], hard: 0, cost: 0 } : { seats: null, hard: 1, cost: 1000, proven };
+    }
+    // ①-2 入れかえをくり返す（条件がないとき・しらみつぶしで決まらなかったとき）
+    while (!starts.length || !prs.length) {
+      const occ = start();
+      if (!occ) return { err: 'match' };
+      let h = hardNow();
+      if (h > 0 && F > 1) {
+        let T = 0.9;
+        const steps = 12000, cool = Math.pow(0.03 / T, 1 / steps);
+        for (let it = 0; it < steps && h > 0; it++, T *= cool) {
+          // 7割は、守れていない組の子を動かす
+          let s1 = -1;
+          if (Math.random() < 0.7) {
+            const vs = prs.filter(p => { const sa = seatOf[p.a], sb = seatOf[p.b]; if (sa < 0 || sb < 0) return false; const same = gidA[sa] === gidA[sb]; return p.t === 'apart' ? same : !same; });
+            if (vs.length) { const p = vs[Math.floor(Math.random() * vs.length)]; const s = seatOf[Math.random() < .5 ? p.a : p.b]; if (isFree[s]) s1 = s; }
+          }
+          if (s1 < 0) s1 = pick();
+          const s2 = pick();
+          if (!can(occ, s1, s2)) continue;
+          swap(occ, s1, s2);
+          const nh = hardNow();
+          if (nh <= h || Math.random() < Math.exp((h - nh) / T)) h = nh; else swap(occ, s1, s2);
+        }
+      }
+      if (h < bestH) { bestH = h; bestHocc = occ.slice(); }
+      if (h === 0) {
+        starts.push(occ.slice());
+        if (opt.feasOnly || starts.length >= 5 || performance.now() - t0 > 700) break;
+      }
+      if (performance.now() - t0 > (proven ? Math.min(budget, 600) : budget)) break;
+    }
+    if (!starts.length) return { seats: bestHocc, hard: bestH, cost: bestH * 1000 };
+    if (opt.feasOnly) return { seats: starts[0], hard: 0, cost: 0 };
+
+    // ② 守れた並びのまま、前回と同じ班・となりをへらす
+    let best = null, bestS = Infinity;
+    for (const st of starts) {
+      const occ = st.slice(); sync(occ);
+      let c = soft(occ), lb = c, lbo = occ.slice();
+      if (c > 0 && F > 1) {
+        let T = 2;
+        const steps = 10000, cool = Math.pow(0.01 / T, 1 / steps);
+        for (let it = 0; it < steps; it++, T *= cool) {
+          const s1 = pick(), s2 = pick();
+          if (!can(occ, s1, s2)) continue;
+          swap(occ, s1, s2);
+          if (prs.length && hardNow() > 0) { swap(occ, s1, s2); continue; }
+          const nc = soft(occ);
+          if (nc <= c || Math.random() < Math.exp((c - nc) / T)) {
+            c = nc;
+            if (c < lb - 1e-9) { lb = c; lbo = occ.slice(); if (lb < 1e-9) break; }
+          } else swap(occ, s1, s2);
+        }
+      }
+      if (lb < bestS) { bestS = lb; best = lbo; }
+      if (bestS < 1e-9) break;
+    }
+    return { seats: best, hard: 0, cost: bestS };
+  }
+
+  // ================= チェック =================
+  function sexCounts() {
+    const av = avail();
+    let m = 0, f = 0, a = 0; for (const i of av) { const x = S.sexMap[i]; if (x === 'm') m++; else if (x === 'f') f++; else a++; }
+    let boys = 0, girls = 0, none = 0;
+    for (let k = 0; k < S.n; k++) { const s = kidSx(k); if (s === 'm') boys++; else if (s === 'f') girls++; else none++; }
+    return { m, f, a, boys, girls, none, seats: av.length };
+  }
+  function precheck(opt = { zones: true, pairs: true }) {
+    const e = [];
+    const n = S.n;
+    const c = sexCounts();
+    if (c.seats < n) e.push(`子ども${n}人に、席が${c.seats}です。②並びで席をふやすか、なくした机をもどしてください。`);
+    if (c.boys > c.m + c.a) e.push(`男子${c.boys}人に、男の席${c.m}＋どちらでも${c.a}です。あと${c.boys - c.m - c.a}席を「男」か「・」にしてください。`);
+    if (c.girls > c.f + c.a) e.push(`女子${c.girls}人に、女の席${c.f}＋どちらでも${c.a}です。あと${c.girls - c.f - c.a}席を「女」か「・」にしてください。`);
+    if (c.boys <= c.m + c.a && c.girls <= c.f + c.a && Math.max(0, c.boys - c.m) + Math.max(0, c.girls - c.f) + c.none > c.a) {
+      if (c.none) e.push(`男女が入っていない子が${c.none}人います。①名簿で男女を入れるか、「・（どちらでも）」の席をふやしてください。`);
+      else e.push('「・（どちらでも）」の席が足りません。');
+    }
+    if (opt.zones) {
+      const av = avail();
+      for (const z of ZONES) {
+        const need = []; for (let k = 0; k < n; k++) if ((S.place[k] || []).includes(z)) need.push(k);
+        if (!need.length) continue;
+        const have = av.filter(i => inZone(z, i)).length;
+        if (need.length > have) e.push(`「${ZL[z]}」の子が${need.length}人、${ZL[z]}の席は${have}です。`);
+        for (const sx of ['m', 'f']) {
+          const ns = need.filter(k => kidSx(k) === sx).length;
+          const hs = av.filter(i => inZone(z, i) && (S.sexMap[i] === sx || S.sexMap[i] === 'a')).length;
+          if (ns > hs && need.length <= have) e.push(`「${ZL[z]}」の${sx === 'm' ? '男子' : '女子'}が${ns}人、${ZL[z]}で${sx === 'm' ? '男' : '女'}が座れる席は${hs}です。`);
+        }
+      }
+      for (let k = 0; k < n; k++) {
+        if (!(S.place[k] || []).length) continue;
+        if (!av.some(i => sexOK(k, i) && zonesOK(k, i))) e.push(`${kidName(k)}さんが座れる席がありません（${S.place[k].map(z => ZL[z]).join('・')}${kidSx(k) ? '・' + (kidSx(k) === 'm' ? '男' : '女') : ''}）。`);
+      }
+    }
+    if (opt.pairs) {
+      const key = (p) => p.a < p.b ? p.a + '-' + p.b : p.b + '-' + p.a;
+      const ap = new Set(S.pairs.filter(p => p.t === 'apart').map(key));
+      for (const p of S.pairs) if (p.t === 'near' && ap.has(key(p))) e.push(`${kidName(p.a)}さんと${kidName(p.b)}さんに「近く」と「離す」の両方がついています。`);
+      // 「近く」でつながる子が5人以上
+      const par = Array.from({ length: n }, (_, i) => i);
+      const f = (x) => par[x] === x ? x : (par[x] = f(par[x]));
+      for (const p of S.pairs) if (p.t === 'near') par[f(p.a)] = f(p.b);
+      const cnt = {}; for (const p of S.pairs) if (p.t === 'near') { cnt[f(p.a)] = 0; }
+      for (let k = 0; k < n; k++) if (k in cnt || cnt[f(k)] !== undefined) cnt[f(k)] = (cnt[f(k)] || 0) + 1;
+      for (const r in cnt) if (cnt[r] > 4) e.push(`「近く」でつながっている子が${cnt[r]}人います（1つの班は4人まで）。`);
+      // 「近く」でつながった子どうしに「離す」がある（例：AとB近く・BとC近く・AとC離す）
+      for (const p of S.pairs) if (p.t === 'apart' && f(p.a) === f(p.b)) {
+        const direct = S.pairs.some(q => q.t === 'near' && key(q) === key(p));
+        if (!direct) e.push(`${kidName(p.a)}さんと${kidName(p.b)}さんは「離す」ですが、「近く」をたどると同じ班になってしまいます。`);
+      }
+    }
+    return [...new Set(e)];
+  }
+  // 今の席で守れていない条件
+  function violations(seats) {
+    const out = new Map();
+    const add = (s, m) => { if (!out.has(s)) out.set(s, []); out.get(s).push(m); };
+    const pos = new Map();
+    seats.forEach((k, s) => { if (k !== null && !isGone(s)) pos.set(k, s); });
+    for (const [k, s] of pos) {
+      if (!sexOK(k, s)) add(s, `${kidName(k)}さん：${S.sexMap[s] === 'm' ? '男' : '女'}の席に座っています`);
+      for (const z of (S.place[k] || [])) if (!inZone(z, s)) add(s, `${kidName(k)}さん：「${ZL[z]}」になっていません`);
+    }
+    for (const p of S.pairs) {
+      if (!pos.has(p.a) || !pos.has(p.b)) continue;
+      const same = gidOf(pos.get(p.a)) === gidOf(pos.get(p.b));
+      if (p.t === 'apart' && same) { const m = `${kidName(p.a)}さんと${kidName(p.b)}さん：「離す」なのに同じ班`; add(pos.get(p.a), m); add(pos.get(p.b), m); }
+      if (p.t === 'near' && !same) { const m = `${kidName(p.a)}さんと${kidName(p.b)}さん：「近く」なのに別の班`; add(pos.get(p.a), m); add(pos.get(p.b), m); }
+    }
+    return out;
+  }
+  // 前回とくらべて同じ班・同じとなりの組
+  function overlap(seats) {
+    const h = S.hist[0]; if (!h) return null;
+    const hp = new Map(); h.seats.forEach((k, s) => { if (Number.isInteger(k)) hp.set(k, s); });
+    let g = 0, nb = 0;
+    const { gp, np } = seatPairs(avail());
+    const sameG = (a, b) => hp.has(a) && hp.has(b) && gidOf(hp.get(a), h.cols) === gidOf(hp.get(b), h.cols);
+    const sameN = (a, b) => sameG(a, b) && R(hp.get(a), h.cols) === R(hp.get(b), h.cols);
+    for (const [s1, s2] of gp) { const a = seats[s1], b = seats[s2]; if (a !== null && b !== null && sameG(a, b)) g++; }
+    for (const [s1, s2] of np) { const a = seats[s1], b = seats[s2]; if (a !== null && b !== null && sameN(a, b)) nb++; }
+    return { g, nb };
+  }
+
+  // ================= 部品 =================
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function modal({ title, body = '', btns = [{ label: 'とじる' }], wide = false, onOpen }) {
+    const box = $('modalBox');
+    box.className = 'modal-box' + (wide ? ' wide' : '');
+    box.innerHTML = `<h2>${esc(title)}</h2><div class="modal-body">${body}</div><div class="modal-btns">${btns.map((b, i) => `<button class="btn ${b.cls || ''}" data-mb="${i}">${esc(b.label)}</button>`).join('')}</div>`;
+    $('modal').classList.remove('hidden');
+    box.querySelectorAll('[data-mb]').forEach(el => el.addEventListener('click', () => {
+      const b = btns[+el.dataset.mb];
+      if (b.fn && b.fn() === false) return;
+      closeModal();
+    }));
+    if (onOpen) onOpen(box);
+  }
+  const closeModal = () => $('modal').classList.add('hidden');
+  const confirmM = (title, body, okLabel, fn, cls = 'btn-blue') => modal({ title, body, btns: [{ label: 'やめる' }, { label: okLabel, cls, fn }] });
+  function toastErr(m) { modal({ title: 'うまくいきませんでした', body: esc(m) }); }
+
+  // ---- 座席表を描く ----
+  // o: { flip, cell(i) => { cls, html }, showGone, sides }
+  function drawBoard(wrap, o) {
+    const { cols, rows } = S.lay;
+    const flip = !!o.flip;
+    const colOrder = []; for (let k = 0; k < cols; k++) colOrder.push(flip ? cols - 1 - k : k);
+    const rowOrder = []; for (let k = 0; k < rows; k++) rowOrder.push(flip ? k : rows - 1 - k);
+    const colPos = {}, rowPos = {}, ct = [], rt = [];
+    let ncg = 0, nrg = 0;
+    colOrder.forEach((c, k) => { colPos[c] = ct.length + 1; ct.push('var(--cw)'); const nx = colOrder[k + 1]; if (nx !== undefined && Math.floor(nx / 2) !== Math.floor(c / 2)) { ct.push('var(--cg)'); ncg++; } });
+    rowOrder.forEach((r, k) => { rowPos[r] = rt.length + 1; rt.push('var(--ch)'); const nx = rowOrder[k + 1]; if (nx !== undefined && Math.floor(nx / 2) !== Math.floor(r / 2)) { rt.push('var(--rg)'); nrg++; } });
+    let seatsH = '';
+    const groups = {};
+    for (let i = 0; i < cols * rows; i++) {
+      const r = R(i), c = C(i);
+      const gone = isGone(i);
+      if (!gone || o.showGone) {
+        const g = gidOf(i);
+        const G = groups[g] || (groups[g] = { c0: 99, c1: 0, r0: 99, r1: 0 });
+        G.c0 = Math.min(G.c0, colPos[c]); G.c1 = Math.max(G.c1, colPos[c]);
+        G.r0 = Math.min(G.r0, rowPos[r]); G.r1 = Math.max(G.r1, rowPos[r]);
+      }
+      const x = o.cell(i);
+      seatsH += `<button class="seat ${gone ? 'gone' + (o.showGone ? ' show' : '') : ''} ${x.cls || ''}" data-i="${i}" style="grid-column:${colPos[c]};grid-row:${rowPos[r]}"><span class="desk">${x.html || ''}</span></button>`;
+    }
+    let hanH = '';
+    for (const g in groups) { const G = groups[g]; hanH += `<div class="han" style="grid-column:${G.c0}/${G.c1 + 1};grid-row:${G.r0}/${G.r1 + 1}"><b>${+g + 1}班</b></div>`; }
+    const winLeft = (S.lay.winC0 !== flip);
+    const side = (w) => `<span class="side ${w ? 'win' : ''}">${w ? '窓側' : '廊下側'}</span>`;
+    const sides = o.sides !== false && cols > 1;
+    wrap.innerHTML = `<div class="board ${flip ? 'flip' : ''}"><div class="board-mid">${sides ? side(winLeft) : ''}<div class="grid" style="grid-template-columns:${ct.join(' ')};grid-template-rows:${rt.join(' ')}">${hanH}${seatsH}</div>${sides ? side(!winLeft) : ''}</div><div class="kyou">教卓</div></div>`;
+    const fit = () => {
+      const W = wrap.clientWidth, H = wrap.clientHeight;
+      if (!W || !H) return;
+      const sideW = sides ? 2 * 44 : 0;
+      const ar = o.big ? 1.45 : 1.3;
+      const byW = (W - sideW - 16) / (cols + 0.34 * ncg + 0.12);
+      const byH = (H - 20) / ((rows + 0.46 * nrg + 0.24 + 0.5) / ar + 10 / 60);
+      const cw = Math.max(30, Math.min(byW, byH, o.max || 190));
+      const ch = cw / ar;
+      const el = wrap.firstElementChild;
+      el.style.setProperty('--cw', cw + 'px');
+      el.style.setProperty('--ch', ch + 'px');
+      el.style.setProperty('--cg', cw * 0.34 + 'px');
+      el.style.setProperty('--rg', ch * 0.46 + 'px');
+      el.style.setProperty('--fs', Math.max(11, Math.min(ch * (o.big ? .34 : .27), o.big ? 46 : 22)) + 'px');
+    };
+    fit();
+    if (wrap._ro) wrap._ro.disconnect();
+    wrap._ro = new ResizeObserver(fit);
+    wrap._ro.observe(wrap);
+  }
+
+  // ================= 画面 =================
+  let tab = 'roster';
+  let layMode = 'desk';      // 'desk' | 'prev'
+  let condMode = 'sex';      // 'sex' | 'place' | 'pair'
+  let selKid = -1;
+  let selSeat = -1;
+  let pinMode = false;
+  let lastPattern = '';
+
+  function showApp() {
+    $('lock').classList.add('hidden');
+    $('stage').classList.add('hidden');
+    $('app').classList.remove('hidden');
+    document.body.classList.remove('dark');
+    if (!S.roster.some(r => r.nm.trim())) tab = 'roster';
+    render();
+  }
+  function render() {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    $('goStage').disabled = !(S.cur.final && !S.cur.shown);
+    const m = $('main');
+    m.className = tab === 'roster' ? 'full' : '';
+    if (tab === 'roster') renderRoster(m);
+    if (tab === 'layout') renderLayout(m);
+    if (tab === 'cond') renderCond(m);
+    if (tab === 'decide') renderDecide(m);
+  }
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('.tab'); if (!b) return;
+    tab = b.dataset.t; selSeat = -1; render();
+  });
+  $('lockBtn').addEventListener('click', () => lock());
+
+  // ---------- ① 名簿 ----------
+  function renderRoster(m) {
+    let rows = '';
+    for (let k = 0; k < S.n; k++) {
+      const r = S.roster[k] || { nm: '', sx: '' };
+      rows += `<div class="rrow"><span class="rno">${k + 1}</span><input data-k="${k}" value="${esc(r.nm)}" placeholder="名前" enterkeyhint="next" autocomplete="off" maxlength="40"><button class="sxb m ${r.sx === 'm' ? 'on' : ''}" data-sx="m" data-k="${k}">男</button><button class="sxb f ${r.sx === 'f' ? 'on' : ''}" data-sx="f" data-k="${k}">女</button></div>`;
+    }
+    const c = sexCounts();
+    m.innerHTML = `<section class="room roster"><span class="room-tag">名簿</span>
+      <div class="roster-top">
+        <div class="lay-row" style="gap:12px"><span class="lname">人数</span><div class="stepper"><button class="btn btn-sm" id="nMinus">−</button><b id="nVal">${S.n}</b><button class="btn btn-sm" id="nPlus">＋</button></div></div>
+        <span class="hint">男子 <b>${c.boys}</b>人・女子 <b>${c.girls}</b>人${c.none ? `・<b class="ng">男女なし ${c.none}人</b>` : ''}</span>
+        <span class="sp"></span>
+        <button class="btn btn-sm" id="impShimei">あてる順から読みこむ</button>
+      </div>
+      <div class="roster-scroll"><div class="roster-grid" id="rgrid">${rows}</div>
+        <p class="note">Excel の列をコピーして名前のらんに貼ると、下へ順に入ります（となりの列に「男」「女」があれば男女も入ります）。<br>名前・条件・前回の席は合言葉で暗号化して、この iPad の中だけに保存します。ほかへは送りません。</p>
+      </div></section>`;
+    $('nMinus').onclick = () => setN(S.n - 1);
+    $('nPlus').onclick = () => setN(S.n + 1);
+    $('impShimei').onclick = importShimei;
+    const g = $('rgrid');
+    g.addEventListener('input', (e) => {
+      const k = +e.target.dataset.k; if (!Number.isInteger(k)) return;
+      ensureRoster(k); S.roster[k].nm = e.target.value; save();
+    });
+    g.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !e.target.dataset.k) return;
+      e.preventDefault();
+      const nx = g.querySelector(`input[data-k="${+e.target.dataset.k + 1}"]`);
+      if (nx) nx.focus(); else e.target.blur();
+    });
+    g.addEventListener('paste', (e) => {
+      const k = +e.target.dataset.k; if (!Number.isInteger(k) || e.target.tagName !== 'INPUT') return;
+      const t = (e.clipboardData || window.clipboardData).getData('text');
+      const lines = t.replace(/\r/g, '').split('\n');
+      while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+      if (lines.length <= 1 && !t.includes('\t')) return;
+      e.preventDefault();
+      if (k === 0 && lines.length !== S.n) S.n = Math.max(1, Math.min(60, lines.length));
+      lines.forEach((ln, j) => {
+        const kk = k + j; if (kk >= 60) return;
+        if (kk >= S.n) S.n = kk + 1;
+        const [nm, sx] = ln.split('\t');
+        ensureRoster(kk);
+        S.roster[kk].nm = (nm || '').trim().slice(0, 40);
+        const s = (sx || '').trim();
+        if (/^(男|男子|M|m|male)$/.test(s)) S.roster[kk].sx = 'm';
+        else if (/^(女|女子|F|f|female)$/.test(s)) S.roster[kk].sx = 'f';
+      });
+      cleanAfterN(); save(); render();
+    });
+    g.addEventListener('click', (e) => {
+      const b = e.target.closest('.sxb'); if (!b) return;
+      const k = +b.dataset.k; ensureRoster(k);
+      S.roster[k].sx = S.roster[k].sx === b.dataset.sx ? '' : b.dataset.sx;
+      save(); render();
+    });
+  }
+  function ensureRoster(k) { while (S.roster.length <= k) S.roster.push({ nm: '', sx: '' }); }
+  function setN(v) {
+    v = Math.max(1, Math.min(60, v));
+    if (v < S.n) {
+      const lost = [];
+      for (let k = v; k < S.n; k++) if (S.roster[k] && S.roster[k].nm.trim()) lost.push(S.roster[k].nm.trim());
+      if (lost.length) return confirmM('人数をへらしますか？', `${esc(lost.join('、'))} さんの名前が消えます。`, 'へらす', () => { S.n = v; S.roster.length = Math.min(S.roster.length, v); cleanAfterN(); save(); render(); }, 'btn-red');
+    }
+    S.n = v; cleanAfterN(); save(); render();
+  }
+  function cleanAfterN() {
+    const n = S.n;
+    for (const k in S.place) if (+k >= n) delete S.place[k];
+    S.pairs = S.pairs.filter(p => p.a < n && p.b < n);
+    let changed = false;
+    S.cur.seats = S.cur.seats.map(k => { if (k !== null && k >= n) { changed = true; return null; } return k; });
+    if (changed) { S.cur.final = false; }
+    if (selKid >= n) selKid = -1;
+  }
+  function importShimei() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem('shimei-jun:v2') || 'null'); } catch (e) {}
+    if (!v || !Array.isArray(v.roster) || !v.roster.some(x => typeof x === 'string' && x.trim())) {
+      return modal({ title: 'あてる順の名簿がありません', body: 'この iPad の「あてる順」に名簿が見つかりませんでした。<br>（教材ラボのページから開いたときだけ読みこめます）' });
+    }
+    const rows = Number.isInteger(v.rows) ? Math.max(1, Math.min(60, v.rows)) : v.roster.length;
+    const lay = v.lay && Number.isInteger(v.lay.cols) && Number.isInteger(v.lay.rows) ? { cols: Math.max(1, Math.min(10, v.lay.cols)), rows: Math.max(1, Math.min(8, v.lay.rows)) } : { cols: 6, rows: 4 };
+    const N = lay.cols * lay.rows;
+    const seats = Array(N).fill(null);
+    let seated = 0;
+    if (Array.isArray(v.seats)) v.seats.slice(0, N).forEach((no, i) => { if (Number.isInteger(no) && no >= 1 && no <= rows) { seats[i] = no - 1; seated++; } });
+    const named = v.roster.slice(0, rows).filter(x => typeof x === 'string' && x.trim()).length;
+    confirmM('あてる順から読みこみますか？',
+      `<b>名簿 ${rows}人</b>（名前あり ${named}人）・<b>並び ${lay.cols}×${lay.rows}</b>${seated ? `・<b>今の席 ${seated}人</b>（前回の席として使います）` : ''} を読みこみます。<br>いまの名簿・男女の席・条件・席の案は置きかわります。男女は読みこめないので、あとで入れてください。`,
+      '読みこむ', () => {
+        const old = S;
+        S = blank();
+        S.n = rows;
+        S.roster = v.roster.slice(0, rows).map((x, k) => ({ nm: typeof x === 'string' ? x.trim().slice(0, 40) : '', sx: old.roster[k] && old.roster[k].nm.trim() === (typeof x === 'string' ? x.trim() : '') ? old.roster[k].sx : '' }));
+        S.lay = { cols: lay.cols, rows: lay.rows, flip: !!(v.lay && v.lay.flip), winC0: old.lay.winC0 };
+        S.gone = Array.isArray(v.gone) ? [...new Set(v.gone.filter(i => Number.isInteger(i) && i >= 0 && i < N))] : [];
+        S.sexMap = Array(N).fill('a');
+        S.cur.seats = Array(N).fill(null);
+        S.hist = seated ? [{ d: 'あてる順の席', cols: lay.cols, rows: lay.rows, seats }] : [];
+        save(); render();
+      });
+  }
+
+  // ---------- ② 並び ----------
+  function renderLayout(m) {
+    const h = S.hist[0];
+    const prevOK = !h || (h.cols === S.lay.cols && h.rows === S.lay.rows);
+    const av = avail().length;
+    m.innerHTML = `<section class="room"><span class="room-tag">並び</span>
+      <div class="room-head"><div class="seg" id="laySeg"><button data-v="desk" class="${layMode === 'desk' ? 'on' : ''}">机の並び</button><button data-v="prev" class="${layMode === 'prev' ? 'on' : ''}">前回の席</button></div>
+      <span class="room-hint">${layMode === 'desk' ? '席をタップ：机をなくす／もどす' : '席をタップして、前回そこに座っていた子をえらぶ'}</span></div>
+      <div class="board-wrap" id="bw"></div></section>
+      <aside class="panel">
+        <div class="card">
+          <div class="lay-row"><span class="lname">よこ<small>列の数</small></span><div class="stepper"><button class="btn btn-sm" data-d="cols,-1">−</button><b>${S.lay.cols}</b><button class="btn btn-sm" data-d="cols,1">＋</button></div></div>
+          <div class="lay-row"><span class="lname">たて<small>前から何行</small></span><div class="stepper"><button class="btn btn-sm" data-d="rows,-1">−</button><b>${S.lay.rows}</b><button class="btn btn-sm" data-d="rows,1">＋</button></div></div>
+          <p class="hint">席 <b>${av}</b> ／ 子ども <b>${S.n}</b>人${av < S.n ? ' <b class="ng">席が足りません</b>' : ''}<br>班は前後2人×左右2人で自動で区切ります。</p>
+        </div>
+        <div class="card">
+          <div class="row"><button class="btn btn-sm" id="winBtn">窓側を反対にする</button></div>
+          <div class="row"><button class="btn btn-sm" id="flipBtn">⇅ 上下反対（教卓を${S.lay.flip ? '下' : '上'}に）</button></div>
+        </div>
+        <div class="card">
+          <span class="label">前回の席（覚えているもの）</span>
+          ${S.hist.length ? S.hist.map((x, i) => `<div class="pair-row"><span class="bdg ${i ? 'l' : ''}">${['前回', '前々回', '3回前'][i]}</span><span>${esc(x.d)}</span><button class="btn btn-sm btn-red x" data-hdel="${i}">✕</button></div>`).join('') : '<p class="hint">まだありません。発表すると自動で入ります。はじめてのときは「前回の席」に切りかえて今の席を入れると、今の班とかぶらないように決められます。</p>'}
+          ${!prevOK ? '<p class="hint ng">並びが変わったので、前回の席はここには出せません（計算には使います）。</p>' : ''}
+        </div>
+      </aside>`;
+    $('laySeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; layMode = b.dataset.v; render(); };
+    m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const [k, d] = b.dataset.d.split(','); resizeLay(k, +d); });
+    $('winBtn').onclick = () => { S.lay.winC0 = !S.lay.winC0; save(); render(); };
+    $('flipBtn').onclick = () => { S.lay.flip = !S.lay.flip; save(); render(); };
+    m.querySelectorAll('[data-hdel]').forEach(b => b.onclick = () => confirmM('消しますか？', `「${esc(S.hist[+b.dataset.hdel].d)}」の席の記録を消します。`, '消す', () => { S.hist.splice(+b.dataset.hdel, 1); save(); render(); }, 'btn-red'));
+    const bw = $('bw');
+    drawBoard(bw, {
+      flip: S.lay.flip, showGone: layMode === 'desk',
+      cell: (i) => {
+        if (layMode === 'desk') return isGone(i) ? { html: '<span class="gone-tx">なし</span>' } : { html: `<span class="nm soft">${R(i) + 1}-${C(i) + 1}</span>` };
+        const k = h && prevOK ? h.seats[i] : null;
+        return Number.isInteger(k) && k < S.n ? { html: `<span class="nm">${esc(kidName(k))}</span>` } : { cls: 'empty', html: '<span class="nm soft">＋</span>' };
+      },
+    });
+    bw.onclick = (e) => {
+      const s = e.target.closest('.seat'); if (!s) return;
+      const i = +s.dataset.i;
+      if (layMode === 'desk') {
+        if (isGone(i)) S.gone = S.gone.filter(x => x !== i);
+        else {
+          S.gone.push(i);
+          if (S.cur.seats[i] !== null) { S.cur.seats[i] = null; S.cur.final = false; }
+          S.cur.pins = S.cur.pins.filter(x => x !== i);
+        }
+        save(); render();
+      } else {
+        if (!prevOK) return;
+        pickKid(`前回 ${R(i) + 1}行目・${C(i) + 1}列目の席`, h ? h.seats : [], (k) => {
+          let hh = S.hist[0];
+          if (!hh || hh.cols !== S.lay.cols || hh.rows !== S.lay.rows) { hh = { d: '手で入れた席', cols: S.lay.cols, rows: S.lay.rows, seats: Array(nSeats()).fill(null) }; S.hist.unshift(hh); S.hist.length = Math.min(3, S.hist.length); }
+          if (k !== null) hh.seats = hh.seats.map(x => x === k ? null : x);
+          hh.seats[i] = k;
+          save(); render();
+        });
+      }
+    };
+  }
+  function pickKid(title, used, fn) {
+    let h = '<div class="pick-grid">';
+    for (let k = 0; k < S.n; k++) h += `<button class="pick ${used.includes(k) ? 'used' : ''}" data-k="${k}"><small>${k + 1}</small>${esc(kidName(k))}</button>`;
+    h += '</div>';
+    modal({ title, body: h, wide: true, btns: [{ label: 'やめる' }, { label: 'この席を空ける', fn: () => fn(null) }], onOpen: (box) => {
+      box.querySelector('.pick-grid').onclick = (e) => { const b = e.target.closest('.pick'); if (!b) return; closeModal(); fn(+b.dataset.k); };
+    } });
+  }
+  function resizeLay(key, d) {
+    const old = { cols: S.lay.cols, rows: S.lay.rows };
+    const nw = { ...old, [key]: Math.max(1, Math.min(key === 'cols' ? 10 : 8, old[key] + d)) };
+    if (nw.cols === old.cols && nw.rows === old.rows) return;
+    const map = (i) => { const r = Math.floor(i / old.cols), c = i % old.cols; return r < nw.rows && c < nw.cols ? r * nw.cols + c : -1; };
+    const N = nw.cols * nw.rows;
+    const sex = Array(N).fill('a'), seats = Array(N).fill(null);
+    let lost = false;
+    S.sexMap.forEach((x, i) => { const j = map(i); if (j >= 0) sex[j] = x; });
+    S.cur.seats.forEach((x, i) => { const j = map(i); if (j >= 0) seats[j] = x; else if (x !== null) lost = true; });
+    S.gone = S.gone.map(map).filter(j => j >= 0);
+    S.cur.pins = S.cur.pins.map(map).filter(j => j >= 0);
+    S.lay.cols = nw.cols; S.lay.rows = nw.rows;
+    S.sexMap = sex; S.cur.seats = seats;
+    if (lost) S.cur.final = false;
+    save(); render();
+  }
+
+  // ---------- ③ 条件 ----------
+  function renderCond(m) {
+    const errs = precheck();
+    let panel = '';
+    if (condMode === 'sex') {
+      const c = sexCounts();
+      const okB = c.boys <= c.m + c.a, okG = c.girls <= c.f + c.a;
+      panel = `<div class="card"><span class="label">まとめて決める</span>
+          <div class="row"><button class="btn btn-sm" data-pat="ichimatsu">市松</button><button class="btn btn-sm" data-pat="cols">たて列で交互</button></div>
+          <div class="row"><button class="btn btn-sm" data-pat="any">全部どちらでも</button></div>
+          <p class="hint">同じボタンをもう一度おすと、男と女が入れかわります。</p></div>
+        <div class="card okc"><span class="label">人数チェック</span>
+          <div class="stat"><span>男子 ${c.boys}人<small>男の席 ${c.m}・どちらでも ${c.a}</small></span><b class="${okB ? 'ok' : 'ng'}">${okB ? 'OK' : 'たりない'}</b></div>
+          <div class="stat"><span>女子 ${c.girls}人<small>女の席 ${c.f}・どちらでも ${c.a}</small></span><b class="${okG ? 'ok' : 'ng'}">${okG ? 'OK' : 'たりない'}</b></div>
+          ${c.none ? `<div class="stat"><span class="ng">男女なし ${c.none}人<small>「・」の席にだけ座れます</small></span><b></b></div>` : ''}
+        </div>`;
+    } else if (condMode === 'place') {
+      const k = selKid;
+      const cnt = k >= 0 ? avail().filter(i => sexOK(k, i) && zonesOK(k, i)).length : 0;
+      panel = `<div class="card ${k >= 0 ? 'okc' : ''}">${k >= 0 ? `<span class="label">${k + 1} ${esc(kidName(k))} の場所</span>
+          <div class="zbtns">${ZONES.map(z => `<button class="btn btn-sm ${(S.place[k] || []).includes(z) ? 'on' : ''}" data-z="${z}">${ZL[z]}</button>`).join('')}</div>
+          <p class="hint">座れる席 <b>${cnt}</b>席（光っている席）。前・後ろは2行ぶん、窓側・廊下側は端の1列です。</p>`
+          : '<p class="hint">下の名簿から子どもをえらぶと、場所の条件をつけられます。えらんだ子が座れる席が光ります。</p>'}</div>
+        <div class="card" style="flex:1 1 auto;min-height:220px"><div class="klist" id="klist">${kidRows()}</div></div>`;
+    } else {
+      panel = `<div class="card"><span class="label">2人の条件</span>
+          <div class="row"><button class="btn btn-sm" id="addApart">＋ 離す</button><button class="btn btn-sm" id="addNear">＋ 近く</button></div>
+          <p class="hint"><b>離す</b>＝同じ班にしない（となりにもならない）。<b>近く</b>＝同じ班にする。</p></div>
+        <div class="card">${S.pairs.length ? S.pairs.map((p, i) => `<div class="pair-row"><span class="bdg ${p.t === 'apart' ? 'p' : 'n'}">${p.t === 'apart' ? '離す' : '近く'}</span><span>${esc(kidName(p.a))} ・ ${esc(kidName(p.b))}</span><button class="btn btn-sm btn-red x" data-pdel="${i}">✕</button></div>`).join('') : '<p class="hint">まだありません。</p>'}</div>`;
+    }
+    panel += errs.length ? `<div class="card warnc"><span class="label">このままでは決められません</span><ul class="issues">${errs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`
+      : `<div class="card"><p class="hint ok"><b class="ok">条件はそろっています。</b>④決めるへ進めます。</p></div>`;
+    const hint = { sex: '席をタップ：男 → 女 → どちらでも（・）', place: selKid >= 0 ? `${esc(kidName(selKid))}さんが座れる席が光っています` : '右の名簿から子どもをえらんでください', pair: '2人の組を右でえらびます' }[condMode];
+    m.innerHTML = `<section class="room"><span class="room-tag">条件</span>
+      <div class="room-head"><div class="seg" id="condSeg">${[['sex', '男女'], ['place', '場所'], ['pair', '2人']].map(([v, l]) => `<button data-v="${v}" class="${condMode === v ? 'on' : ''}">${l}</button>`).join('')}</div><span class="room-hint">${hint}</span></div>
+      <div class="board-wrap" id="bw"></div></section>
+      <aside class="panel">${panel}</aside>`;
+    $('condSeg').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; condMode = b.dataset.v; render(); };
+    const bw = $('bw');
+    drawBoard(bw, {
+      flip: S.lay.flip,
+      cell: (i) => {
+        const x = S.sexMap[i];
+        let cls = x;
+        if (condMode === 'place' && selKid >= 0) cls += (sexOK(selKid, i) && zonesOK(selKid, i)) ? ' hl' : ' dim';
+        return { cls, html: `<span class="sx-big">${x === 'm' ? '男' : x === 'f' ? '女' : '・'}</span>` };
+      },
+    });
+    bw.onclick = (e) => {
+      const s = e.target.closest('.seat'); if (!s || condMode !== 'sex') return;
+      const i = +s.dataset.i;
+      S.sexMap[i] = { a: 'm', m: 'f', f: 'a' }[S.sexMap[i]];
+      lastPattern = ''; touchCond(); save(); render();
+    };
+    m.querySelectorAll('[data-pat]').forEach(b => b.onclick = () => {
+      const p = b.dataset.pat;
+      const swap = lastPattern === p;
+      lastPattern = swap ? '' : p;
+      for (let i = 0; i < nSeats(); i++) {
+        if (p === 'any') { S.sexMap[i] = 'a'; continue; }
+        const par = p === 'ichimatsu' ? (R(i) + C(i)) % 2 : C(i) % 2;
+        S.sexMap[i] = (par === 0) !== swap ? 'm' : 'f';
+      }
+      touchCond(); save(); render();
+    });
+    m.querySelectorAll('[data-z]').forEach(b => b.onclick = () => {
+      const z = b.dataset.z, k = selKid;
+      const cur = S.place[k] || [];
+      let nx = cur.includes(z) ? cur.filter(x => x !== z) : [...cur, z];
+      if (!cur.includes(z)) { if (z === 'front') nx = nx.filter(x => x !== 'back'); if (z === 'back') nx = nx.filter(x => x !== 'front'); if (z === 'window') nx = nx.filter(x => x !== 'hall'); if (z === 'hall') nx = nx.filter(x => x !== 'window'); }
+      if (nx.length) S.place[k] = nx; else delete S.place[k];
+      touchCond(); save(); render();
+    });
+    const kl = $('klist');
+    if (kl) {
+      kl.onclick = (e) => { const b = e.target.closest('.krow'); if (!b) return; selKid = +b.dataset.k === selKid ? -1 : +b.dataset.k; render(); };
+      const on = kl.querySelector('.krow.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    }
+    if ($('addApart')) $('addApart').onclick = () => pickTwo('apart');
+    if ($('addNear')) $('addNear').onclick = () => pickTwo('near');
+    m.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => { S.pairs.splice(+b.dataset.pdel, 1); touchCond(); save(); render(); });
+  }
+  function kidRows() {
+    let h = '';
+    for (let k = 0; k < S.n; k++) {
+      const z = S.place[k] || [];
+      const ps = S.pairs.filter(p => p.a === k || p.b === k);
+      h += `<button class="krow ${k === selKid ? 'on' : ''}" data-k="${k}"><span class="kn ${kidSx(k)}">${k + 1}</span><span class="kname">${esc(kidName(k))}</span>${z.map(x => `<span class="bdg">${ZL[x]}</span>`).join(' ')}${ps.map(p => `<span class="bdg ${p.t === 'apart' ? 'p' : 'n'}">${p.t === 'apart' ? '離' : '近'}</span>`).join(' ')}</button>`;
+    }
+    return h;
+  }
+  function pickTwo(t) {
+    const sel = [];
+    let h = '<div class="pick-grid">';
+    for (let k = 0; k < S.n; k++) h += `<button class="pick" data-k="${k}"><small>${k + 1}</small>${esc(kidName(k))}</button>`;
+    h += '</div>';
+    modal({ title: t === 'apart' ? '離す2人をえらぶ' : '近くにする2人をえらぶ', body: h, wide: true,
+      btns: [{ label: 'やめる' }, { label: '決める', cls: 'btn-blue', fn: () => {
+        if (sel.length !== 2) return false;
+        const [a, b] = sel;
+        S.pairs = S.pairs.filter(p => !(p.t === t && ((p.a === a && p.b === b) || (p.a === b && p.b === a))));
+        S.pairs.push({ a, b, t });
+        touchCond(); save(); render();
+      } }],
+      onOpen: (box) => {
+        const ok = box.querySelector('[data-mb="1"]'); ok.disabled = true;
+        box.querySelector('.pick-grid').onclick = (e) => {
+          const b = e.target.closest('.pick'); if (!b) return;
+          const k = +b.dataset.k, j = sel.indexOf(k);
+          if (j >= 0) sel.splice(j, 1); else { if (sel.length === 2) { const o = sel.shift(); box.querySelector(`.pick[data-k="${o}"]`).classList.remove('on'); } sel.push(k); }
+          b.classList.toggle('on', sel.includes(k));
+          ok.disabled = sel.length !== 2;
+        };
+      } });
+  }
+  // 条件が変わったら、決めてあった本番はいったん外す（発表前のみ）
+  function touchCond() { if (S.cur.final && !S.cur.shown) S.cur.final = false; }
+
+  // ---------- ④ 決める ----------
+  function renderDecide(m) {
+    const has = S.cur.seats.some(x => x !== null);
+    const vio = has ? violations(S.cur.seats) : new Map();
+    const ov = has ? overlap(S.cur.seats) : null;
+    const vioList = [...new Set([...vio.values()].flat())];
+    const nPin = S.cur.pins.length;
+    let panel = '';
+    if (S.cur.shown) {
+      panel = `<div class="card okc"><div class="status">発表ずみ</div><p class="hint">この席は発表して「前回の席」に入りました。次の席替えのときは新しく始めます。</p>
+        <button class="btn btn-blue btn-big" id="newRound">新しい席替えを始める</button></div>`;
+    } else {
+      panel = `<div class="card">
+          <button class="btn btn-blue btn-big" id="solveBtn">条件で決める</button>
+          <div class="row"><button class="btn btn-sm" id="randBtn">完全ランダム</button><button class="btn btn-sm ${pinMode ? 'on' : ''}" id="pinBtn">ピン${pinMode ? 'をさす：ON' : 'をさす'}</button></div>
+          <p class="hint">${nPin ? `ピンの <b>${nPin}</b>席は、決め直しても動きません。 <button class="linkbtn" id="unpin" style="display:inline;padding:0">全部はずす</button>` : '2人をタップすると入れかわります。長おし（または「ピンをさす」）で席を固定できます。'}</p>
+        </div>
+        <div class="card okc"><span class="label">くらべ</span>
+          <div class="stat"><span>必ず守る条件</span><b class="${has ? (vioList.length ? 'ng' : 'ok') : ''}">${has ? (vioList.length ? `${vioList.length}つ NG` : 'OK') : '―'}</b></div>
+          <div class="stat"><span>前回と同じ班<small>${S.hist[0] ? esc(S.hist[0].d) : '前回の席がまだありません'}</small></span><b>${ov ? ov.g + '組' : '―'}</b></div>
+          <div class="stat"><span>前回と同じとなり</span><b>${ov ? ov.nb + '組' : '―'}</b></div>
+          ${ov && ov.g && lastSolveKind === 'solve' ? '<p class="hint">これより少なくはできませんでした（条件を守るため）。</p>' : ''}
+        </div>
+        ${vioList.length ? `<div class="card warnc"><span class="label">守れていない条件</span><ul class="issues">${vioList.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        ${S.cur.final
+          ? `<div class="card okc"><div class="status">本番 決まり！</div><p class="hint">右上の「発表 ▶」で子どもに見せます。くじの5回目に、この席が出ます。</p><button class="btn btn-sm" id="unfinal">本番をとりけす</button></div>`
+          : `<button class="btn btn-yellow btn-big" id="finalBtn" ${has ? '' : 'disabled'}>この席を本番にする</button>`}`;
+    }
+    m.innerHTML = `<section class="room"><span class="room-tag">決める</span>
+      <div class="room-head"><span class="room-hint">${S.cur.final && !S.cur.shown ? '本番の席です（入れかえると本番がとりけしになります）' : has ? (pinMode ? 'ピンをさす席をタップ' : '2人をタップで入れかえ ／ 長おしでピン') : '「条件で決める」をおしてください'}</span></div>
+      <div class="board-wrap" id="bw"></div></section>
+      <aside class="panel">${panel}</aside>`;
+    const bw = $('bw');
+    drawBoard(bw, {
+      flip: S.lay.flip,
+      cell: (i) => {
+        const k = S.cur.seats[i];
+        let cls = '';
+        if (S.cur.pins.includes(i)) cls += ' pin';
+        if (vio.has(i)) cls += ' warn';
+        if (i === selSeat) cls += ' sel';
+        if (k === null) return { cls: cls + ' empty', html: has ? '' : '<span class="nm soft">？</span>' };
+        const sx = kidSx(k);
+        return { cls, html: `<span class="nm">${esc(kidName(k))}</span>${sx ? `<span class="stripe ${sx}"></span>` : ''}` };
+      },
+    });
+    if (!S.cur.shown) bindDecideBoard(bw);
+    const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+    on('solveBtn', () => runSolve('solve'));
+    on('randBtn', () => runSolve('random'));
+    on('pinBtn', () => { pinMode = !pinMode; selSeat = -1; render(); });
+    on('unpin', () => { S.cur.pins = []; save(); render(); });
+    on('finalBtn', () => {
+      const go = () => { S.cur.final = true; S.cur.shown = false; selSeat = -1; save(); render(); };
+      if (vioList.length) confirmM('このまま本番にしますか？', `守れていない条件が <b>${vioList.length}つ</b> あります。<ul class="issues">${vioList.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, '本番にする', go);
+      else go();
+    });
+    on('unfinal', () => { S.cur.final = false; save(); render(); });
+    on('newRound', () => confirmM('新しい席替えを始めますか？', '決める画面がまっさらになります（前回の席は残ります）。', '始める', () => { S.cur = { seats: Array(nSeats()).fill(null), pins: [], final: false, shown: false }; lastSolveKind = ''; save(); render(); }));
+  }
+  let lastSolveKind = '';
+  function runSolve(kind) {
+    if (S.n < 1) return;
+    const full = kind === 'solve';
+    const errs = precheck(full ? { zones: true, pairs: true } : { zones: false, pairs: false });
+    if (errs.length) return modal({ title: 'このままでは決められません', body: `<ul class="issues">${errs.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="hint">②並び・③条件・①名簿で直してください。</p>` });
+    const doIt = () => {
+      const b = $('solveBtn'); if (b) { b.disabled = true; b.textContent = 'さがしています…'; }
+      setTimeout(() => {
+        const r = solve(full ? { zones: true, pairs: true, hist: true, pins: true } : { zones: false, pairs: false, hist: false, pins: false });
+        if (r.err === 'seats') { render(); return modal({ title: '席を決められませんでした', body: 'ピンの席をのぞくと、席が足りません。ピンを減らしてください。' }); }
+        if (r.err) { render(); return full ? diagnose(true) : modal({ title: '席を決められませんでした', body: '男女の席の数が合いません。③条件で男女の席を見直してください。' }); }
+        S.cur.seats = r.seats; S.cur.final = false; S.cur.shown = false;
+        if (!full) S.cur.pins = [];
+        lastSolveKind = kind; selSeat = -1;
+        save(); render();
+        if (full && r.hard > 0) diagnose();
+      }, 30);
+    };
+    if (S.cur.final) confirmM('決め直しますか？', '本番の席がとりけしになります。', '決め直す', doIt); else doIt();
+  }
+  let longAt = 0;
+  // 全部は守れなかったとき：どの条件を1つ外せば守れるかを調べる
+  async function diagnose(noSeats = false) {
+    modal({ title: 'しらべています…', body: '全部の条件を守る並びが見つかりませんでした。<br>どの条件を外せば守れるか、しらべています。<b id="dgProg"></b>', btns: [] });
+    const cands = [];
+    S.pairs.forEach((p, i) => cands.push({ kind: 'pair', p: { ...p }, label: `${kidName(p.a)}さんと${kidName(p.b)}さんの「${p.t === 'apart' ? '離す' : '近く'}」` }));
+    for (const k in S.place) for (const z of S.place[k]) cands.push({ kind: 'place', k: +k, z, label: `${kidName(+k)}さんの「${ZL[z]}」` });
+    if (S.cur.pins.length) cands.push({ kind: 'pins', label: `ピン（${S.cur.pins.length}席）` });
+    // いま守れていない条件にかかわる子の条件から先にしらべる
+    const bad = new Set();
+    if (!noSeats) for (const ms of violations(S.cur.seats).values()) for (const m of ms) bad.add(m);
+    const involved = (c) => [...bad].some(m => c.kind === 'pair' ? m.includes(kidName(c.p.a)) && m.includes(kidName(c.p.b)) : c.kind === 'place' ? m.includes(kidName(c.k)) : false);
+    cands.sort((a, b) => involved(b) - involved(a));
+    const ok = [];
+    for (let ci = 0; ci < cands.length; ci++) {
+      const c = cands[ci];
+      const pg = $('dgProg'); if (pg) pg.textContent = `（${ci + 1}／${cands.length}）`;
+      await new Promise(r => setTimeout(r, 0));
+      const back = { pairs: S.pairs, place: S.place, pins: S.cur.pins };
+      applyFix(c);
+      const r = solve({ zones: true, pairs: true, hist: false, pins: true, budget: 160, feasOnly: true });
+      S.pairs = back.pairs; S.place = back.place; S.cur.pins = back.pins;
+      if (!r.err && r.hard === 0) ok.push(c);
+      if (ok.length >= 6) break;
+    }
+    const body = ok.length
+      ? `<p style="margin:0 0 8px">次の<b>どれか1つ</b>を外すと、全部の条件を守れます${ok.length >= 6 ? '（ほかにもあります）' : ''}。</p><div class="klist">${ok.map((c, j) => `<button class="btn btn-sm" data-fix="${j}" style="text-align:left">${esc(c.label)} を外して決め直す</button>`).join('')}</div><p class="hint" style="margin-top:8px">今の席は、守れない条件がいちばん少ない並びです（赤い「！」の席）。</p>`
+      : `<p style="margin:0">条件を1つ外すだけでは、全部は守れませんでした。③条件で「離す」「近く」や場所の条件をいくつか減らしてみてください。</p><p class="hint" style="margin-top:8px">今の席は、守れない条件がいちばん少ない並びです（赤い「！」の席）。</p>`;
+    modal({ title: '全部の条件は守れませんでした', body: noSeats ? body.replace(/<p class="hint"[^]*?<\/p>/, '<p class="hint" style="margin-top:8px">男女の席と場所の条件を同時に守れないため、席はまだ決めていません。</p>') : body, btns: [{ label: 'このままにする' }], onOpen: (box) => {
+      box.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => {
+        applyFix(ok[+b.dataset.fix]); touchCond(); save(); closeModal(); runSolve('solve');
+      });
+    } });
+  }
+  function applyFix(c) {
+    if (c.kind === 'pair') S.pairs = S.pairs.filter(p => !(p.a === c.p.a && p.b === c.p.b && p.t === c.p.t));
+    if (c.kind === 'place') {
+      const pl = { ...S.place };
+      const nx = (pl[c.k] || []).filter(z => z !== c.z);
+      if (nx.length) pl[c.k] = nx; else delete pl[c.k];
+      S.place = pl;
+    }
+    if (c.kind === 'pins') S.cur.pins = [];
+  }
+
+  function bindDecideBoard(bw) {
+    let timer = null;
+    bw.onpointerdown = (e) => {
+      const s = e.target.closest('.seat'); if (!s) return;
+      timer = setTimeout(() => { longAt = Date.now(); togglePin(+s.dataset.i); }, 480);
+    };
+    const clear = () => { clearTimeout(timer); timer = null; };
+    bw.onpointerup = clear; bw.onpointerleave = clear; bw.onpointercancel = clear;
+    bw.oncontextmenu = (e) => e.preventDefault();
+    bw.onclick = (e) => {
+      const s = e.target.closest('.seat'); if (!s) return;
+      if (Date.now() - longAt < 700) return;
+      if (!S.cur.seats.some(x => x !== null)) return;
+      const i = +s.dataset.i;
+      if (pinMode) return togglePin(i);
+      if (selSeat < 0) { selSeat = i; return render(); }
+      if (selSeat === i) { selSeat = -1; return render(); }
+      const a = S.cur.seats[selSeat]; S.cur.seats[selSeat] = S.cur.seats[i]; S.cur.seats[i] = a;
+      selSeat = -1; S.cur.final = false; lastSolveKind = '';
+      save(); render();
+    };
+  }
+  function togglePin(i) {
+    if (!S.cur.seats.some(x => x !== null)) return;
+    S.cur.pins = S.cur.pins.includes(i) ? S.cur.pins.filter(x => x !== i) : [...S.cur.pins, i];
+    selSeat = -1; save(); render();
+  }
+
+  // ================= 発表 =================
+  let draws = 0, rolling = false, stFlip = true, stShown = null;
+  $('goStage').addEventListener('click', () => {
+    if (!(S.cur.final && !S.cur.shown)) return;
+    confirmM('発表画面にしますか？', `電子黒板に映して「くじを引く」をおします。<b>${DRAWS}回目</b>に本番の席が出ます。<br>先生の画面にもどるときは合言葉が必要です。`, '発表する', startStage);
+  });
+  function startStage() {
+    draws = 0; rolling = false; stShown = null;
+    $('app').classList.add('hidden');
+    $('stage').classList.remove('hidden');
+    document.body.classList.add('dark');
+    drawStage();
+    stageBottom();
+  }
+  function drawStage() {
+    drawBoard($('stBoard'), {
+      flip: stFlip, big: true, max: 230,
+      cell: (i) => {
+        const k = stShown ? stShown[i] : undefined;
+        if (k === undefined) return { cls: 'q', html: '<span class="nm">？</span>' };
+        if (k === null) return { cls: 'empty stop', html: '' };
+        return { cls: 'stop', html: `<span class="nm">${esc(kidName(k))}</span>` };
+      },
+    });
+    $('kdots').innerHTML = Array.from({ length: DRAWS }, (_, k) => `<i class="${k < draws ? 'on' : ''}"></i>`).join('');
+    $('kno').textContent = draws ? `${draws}回目` : '';
+  }
+  function stageBottom() {
+    const b = $('stBottom');
+    if (draws >= DRAWS && !rolling) { b.innerHTML = '<div class="kettei">決定！</div>'; return; }
+    b.innerHTML = `<button class="kuji-btn" id="kujiBtn" ${rolling ? 'disabled' : ''}>${rolling ? '…' : 'くじを引く'}</button>`;
+    $('kujiBtn').onclick = drawOnce;
+  }
+  function drawOnce() {
+    if (rolling || draws >= DRAWS) return;
+    let target;
+    if (draws === DRAWS - 1) target = S.cur.seats.slice();
+    else {
+      const r = solve({ zones: false, pairs: false, hist: false, pins: false });
+      target = r.seats || shuffle(S.cur.seats.slice());
+    }
+    rolling = true; stageBottom();
+    stShown = null; drawStage();
+    const board = $('stBoard');
+    const kids = []; for (let k = 0; k < S.n; k++) kids.push(k);
+    const seatEls = [...board.querySelectorAll('.seat:not(.gone)')];
+    seatEls.forEach(el => { el.classList.remove('q'); el.classList.add('roll'); });
+    // 前の行から順に止める
+    const rows = S.lay.rows;
+    const stopAt = (i) => 900 + R(i) * (2200 / Math.max(1, rows)) + C(i) * 40;
+    const t0 = performance.now();
+    const stopped = new Set();
+    const tick = () => {
+      const t = performance.now() - t0;
+      seatEls.forEach(el => {
+        const i = +el.dataset.i;
+        if (stopped.has(i)) return;
+        const nm = el.querySelector('.nm');
+        if (t >= stopAt(i)) {
+          stopped.add(i);
+          el.classList.remove('roll');
+          const k = target[i];
+          if (k === null) { el.classList.add('empty', 'stop'); nm.textContent = ''; }
+          else { el.classList.add('stop'); nm.textContent = kidName(k); }
+        } else {
+          nm.textContent = kidName(kids[Math.floor(Math.random() * kids.length)]);
+        }
+      });
+      if (stopped.size < seatEls.length) setTimeout(tick, 70);
+      else finish();
+    };
+    const finish = () => {
+      rolling = false; draws++; stShown = target;
+      $('kdots').innerHTML = Array.from({ length: DRAWS }, (_, k) => `<i class="${k < draws ? 'on' : ''}"></i>`).join('');
+      $('kno').textContent = `${draws}回目`;
+      if (draws >= DRAWS) {
+        S.hist.unshift({ d: todayStr(), cols: S.lay.cols, rows: S.lay.rows, seats: S.cur.seats.slice() });
+        S.hist.length = Math.min(3, S.hist.length);
+        S.cur.shown = true;
+        save(); flush();
+      }
+      stageBottom();
+    };
+    tick();
+  }
+  const todayStr = () => { const d = new Date(); return `${d.getMonth() + 1}月${d.getDate()}日`; };
+  $('stFlip').addEventListener('click', () => { if (rolling) return; stFlip = !stFlip; drawStage(); });
+  $('stBack').addEventListener('click', () => {
+    if (rolling) return;
+    confirmM('先生の画面にもどりますか？', draws >= DRAWS ? '合言葉を入れると先生の画面にもどります。' : `まだ${DRAWS}回引いていません。もどると最初からになります。<br>合言葉を入れると先生の画面にもどります。`, 'もどる', () => lock());
+  });
+
+  // ================= ロック・合言葉 =================
+  async function lock() {
+    await flush();
+    CK = null; S = null; SALT = null;
+    selSeat = -1; selKid = -1; pinMode = false;
+    $('app').classList.add('hidden');
+    $('stage').classList.add('hidden');
+    document.body.classList.remove('dark');
+    closeModal();
+    $('main').innerHTML = '';
+    $('stBoard').innerHTML = '';
+    showLock();
+  }
+  function failState() { try { return JSON.parse(localStorage.getItem(FAIL) || 'null') || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
+  function showLock(msg = '') {
+    $('lock').classList.remove('hidden');
+    const rec = readRec();
+    const box = $('lockBox');
+    if (!rec) {
+      box.innerHTML = `<h1>せきがえ</h1>
+        <p class="hint">はじめに<b>合言葉</b>を決めます。名簿・条件・前回の席は、この合言葉で暗号化（読めない形に）して、この iPad の中だけに保存します。</p>
+        <span class="label">合言葉（4文字以上）</span><input class="pw" id="pw1" type="password" autocomplete="new-password" enterkeyhint="next">
+        <span class="label">もう一度</span><input class="pw" id="pw2" type="password" autocomplete="new-password" enterkeyhint="done">
+        <p class="msg" id="lmsg">${esc(msg)}</p>
+        <button class="btn btn-blue btn-big" id="mkBtn">決めて始める</button>
+        <p class="hint" style="font-size:13px">合言葉を忘れると、だれにも開けられません（そのかわり安全です）。忘れたときは全部消して最初からになります。</p>`;
+      const go = async () => {
+        const a = $('pw1').value, b = $('pw2').value;
+        if (a.length < 4) return ($('lmsg').textContent = '4文字以上にしてください');
+        if (a !== b) return ($('lmsg').textContent = '2つの合言葉がちがいます');
+        $('mkBtn').disabled = true; $('mkBtn').textContent = 'じゅんびしています…';
+        try {
+          SALT = rnd(16); CK = await deriveKey(a, SALT); S = blank();
+          await flush();
+          showApp();
+        } catch (e) { $('mkBtn').disabled = false; $('mkBtn').textContent = '決めて始める'; $('lmsg').textContent = 'この画面では使えません（https で開いてください）'; }
+      };
+      $('mkBtn').onclick = go;
+      $('pw2').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+      $('pw1').onkeydown = (e) => { if (e.key === 'Enter') $('pw2').focus(); };
+      setTimeout(() => $('pw1').focus(), 50);
+      return;
+    }
+    box.innerHTML = `<h1>せきがえ</h1>
+      <span class="label">合言葉</span><input class="pw" id="pw" type="password" autocomplete="current-password" enterkeyhint="go">
+      <p class="msg" id="lmsg">${esc(msg)}</p>
+      <button class="btn btn-blue btn-big" id="openBtn">ひらく</button>
+      <button class="linkbtn" id="forgot">合言葉を忘れたとき</button>`;
+    const go = async () => {
+      const fs = failState();
+      const wait = Math.ceil((fs.until - Date.now()) / 1000);
+      if (wait > 0) return ($('lmsg').textContent = `${wait}秒まってから入れてください`);
+      const pw = $('pw').value; if (!pw) return;
+      $('openBtn').disabled = true; $('openBtn').textContent = 'ひらいています…';
+      try {
+        const salt = unb64(rec.salt);
+        const key = await deriveKey(pw, salt);
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.ct));
+        let v; try { v = JSON.parse(td.decode(pt)); } catch (e) { throw new Error('broken'); }
+        localStorage.removeItem(FAIL);
+        SALT = salt; CK = key; S = normalize(v);
+        showApp();
+      } catch (e) {
+        if (e && e.message === 'broken') { $('lmsg').textContent = 'データを開けませんでした。「合言葉を忘れたとき」から最初にもどせます。'; }
+        else {
+          const f = failState(); f.n = (f.n || 0) + 1;
+          if (f.n >= 5) { f.n = 0; f.until = Date.now() + 30000; }
+          try { localStorage.setItem(FAIL, JSON.stringify(f)); } catch (x) {}
+          $('lmsg').textContent = f.until > Date.now() ? '5回まちがえました。30秒まってください' : '合言葉がちがいます';
+        }
+        $('openBtn').disabled = false; $('openBtn').textContent = 'ひらく';
+        $('pw').select();
+      }
+    };
+    $('openBtn').onclick = go;
+    $('pw').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    $('forgot').onclick = () => confirmM('全部消して最初からにしますか？', '合言葉がわからないと、保存してある名簿・条件・前回の席は開けません。<br><b>全部消して</b>、新しい合言葉から始めます。もとにはもどせません。', '全部消す', () => {
+      setTimeout(() => confirmM('本当に消しますか？', 'この iPad の「せきがえ」のデータがすべて消えます。', '消す', () => {
+        try { localStorage.removeItem(KEY); localStorage.removeItem(FAIL); } catch (e) {}
+        showLock();
+      }, 'btn-red'), 0);
+    }, 'btn-red');
+    setTimeout(() => $('pw').focus(), 50);
+  }
+
+  if (!window.crypto || !crypto.subtle) {
+    $('lockBox').innerHTML = '<h1>せきがえ</h1><p class="msg">この開き方では暗号化が使えません。https のページ（教材ラボ）から開いてください。</p>';
+  } else showLock();
+})();
+</script>
+</body>
+</html>
