@@ -2,13 +2,14 @@
 
 条件つきのランダム席替え（先生用・iPad 横向き）。ライブラリなしの `index.html` 1枚で動きます。
 
-- 仕様：`docs/00-concept.md` 〜 `docs/05-design-system.md`
-- ワイヤーフレーム：`wireframes/index.html`
+- 仕様（`docs/`）とワイヤーフレーム（`wireframes/`）は手元にだけ置いていて、公開していません
 
 ## 動かし方（手元）
 
+このフォルダで次のコマンドを打つ。
+
 ```powershell
-python -m http.server 8821 --directory C:\Users\h-yug\products\sekigae
+python -m http.server 8821
 ```
 
 ブラウザで http://localhost:8821 を開く。暗号化（Web Crypto）は https か localhost でしか動かない。
