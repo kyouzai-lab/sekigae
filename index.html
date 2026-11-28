@@ -1204,11 +1204,58 @@
     if (changed) { S.cur.final = false; }
     if (selKid >= n) selKid = -1;
   }
+  // あてる順の保存（合言葉で暗号化・同じしくみ）。あてる順の合言葉は保存しない
+  const SJ_KEY = 'shimei-jun:v3', SJ_FAIL = 'shimei-jun:fail';
   function importShimei() {
-    let v = null;
-    try { v = JSON.parse(localStorage.getItem('shimei-jun:v2') || 'null'); } catch (e) {}
+    let rec = null;
+    try { rec = JSON.parse(localStorage.getItem(SJ_KEY) || 'null'); } catch (e) {}
+    if (!rec || !rec.salt || !rec.iv || !rec.ct) {
+      let plain = false;
+      try { plain = !!localStorage.getItem('shimei-jun:v2'); } catch (e) {}
+      return modal(plain
+        ? { title: 'あてる順を一度開いてください', body: '「あてる順」で合言葉を決めると、ここから読みこめるようになります。' }
+        : { title: 'あてる順の名簿がありません', body: 'この iPad の「あてる順」に名簿が見つかりませんでした。<br>（教材ラボのページから開いたときだけ読みこめます）' });
+    }
+    const sjFail = () => { try { return JSON.parse(localStorage.getItem(SJ_FAIL) || 'null') || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+    let busy = false;
+    const tryOpen = async () => {
+      if (busy) return false;
+      const msg = $('sjMsg'), inp = $('sjPw');
+      const fs = sjFail();
+      const wait = Math.ceil((fs.until - Date.now()) / 1000);
+      if (wait > 0) { msg.textContent = `${wait}秒まってから入れてください`; return false; }
+      const pw = inp.value; if (!pw) return false;
+      busy = true; msg.textContent = 'ひらいています…';
+      let v = null;
+      try {
+        const key = await deriveKey(pw, unb64(rec.salt));
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.ct));
+        try { v = JSON.parse(td.decode(pt)); } catch (e) { v = null; }
+        try { localStorage.removeItem(SJ_FAIL); } catch (e) {}
+      } catch (e) {
+        const f = sjFail(); f.n = (f.n || 0) + 1;
+        if (f.n >= 5) { f.n = 0; f.until = Date.now() + 30000; }
+        try { localStorage.setItem(SJ_FAIL, JSON.stringify(f)); } catch (x) {}
+        msg.textContent = f.until > Date.now() ? '5回まちがえました。30秒まってください' : '合言葉がちがいます';
+        inp.select(); busy = false;
+        return false;
+      }
+      busy = false;
+      closeModal();
+      useShimei(v);
+      return false;
+    };
+    modal({
+      title: 'あてる順から読みこむ',
+      body: `<p style="margin:0 0 10px">「あてる順」の<b>合言葉</b>を入れてください。<br><span style="font-size:14px;color:var(--ink-soft)">（せきがえの合言葉ではありません。あてる順の合言葉は保存しません）</span></p>
+        <input class="pw" id="sjPw" type="password" autocomplete="off" enterkeyhint="go"><p class="msg" id="sjMsg"></p>`,
+      btns: [{ label: 'やめる' }, { label: 'ひらく', cls: 'btn-blue', fn: () => { tryOpen(); return false; } }],
+      onOpen: () => { $('sjPw').onkeydown = (e) => { if (e.key === 'Enter') tryOpen(); }; setTimeout(() => $('sjPw').focus(), 50); },
+    });
+  }
+  function useShimei(v) {
     if (!v || !Array.isArray(v.roster) || !v.roster.some(x => typeof x === 'string' && x.trim())) {
-      return modal({ title: 'あてる順の名簿がありません', body: 'この iPad の「あてる順」に名簿が見つかりませんでした。<br>（教材ラボのページから開いたときだけ読みこめます）' });
+      return modal({ title: 'あてる順の名簿がありません', body: '「あてる順」の名簿に名前が入っていませんでした。' });
     }
     const rows = Number.isInteger(v.rows) ? Math.max(1, Math.min(60, v.rows)) : v.roster.length;
     const lay = v.lay && Number.isInteger(v.lay.cols) && Number.isInteger(v.lay.rows) ? { cols: Math.max(1, Math.min(10, v.lay.cols)), rows: Math.max(1, Math.min(8, v.lay.rows)) } : { cols: 6, rows: 4 };
